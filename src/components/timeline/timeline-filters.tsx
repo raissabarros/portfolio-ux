@@ -21,7 +21,7 @@ interface TimelineFiltersProps {
 export function TimelineFilters({ value, onChange, counts }: TimelineFiltersProps) {
   return (
     <div
-      role="tablist"
+      role="group"
       aria-label="Filter timeline entries"
       className="surface-glass inline-flex w-full flex-wrap gap-1 rounded-2xl p-1.5 sm:w-auto"
     >
@@ -32,8 +32,7 @@ export function TimelineFilters({ value, onChange, counts }: TimelineFiltersProp
           <button
             key={option.value}
             type="button"
-            role="tab"
-            aria-selected={isSelected}
+            aria-pressed={isSelected}
             onClick={() => onChange(option.value)}
             className={cn(
               "relative flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors sm:flex-initial",

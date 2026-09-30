@@ -47,8 +47,9 @@ export function InteractiveTimeline() {
   // Revealing a full-height gradient by clipping keeps the colour ramp at a
   // fixed scale; animating scaleY would squash the whole ramp into the fill.
   const spineRemaining = useTransform(spineProgress, [0, 1], [100, 0]);
+  const spineFilled = useTransform(spineProgress, [0, 1], [0, 100]);
   const spineClip = useMotionTemplate`inset(0 0 ${spineRemaining}% 0)`;
-  const spineHeadTop = useMotionTemplate`${useTransform(spineProgress, [0, 1], [0, 100])}%`;
+  const spineHeadTop = useMotionTemplate`${spineFilled}%`;
 
   const handleFilterChange = useCallback(
     (next: TimelineFilter) => {
@@ -80,7 +81,7 @@ export function InteractiveTimeline() {
         <div className="flex flex-col gap-4">
           <span className="label-mono text-gradient-accent">Career timeline</span>
           <h2 className="max-w-2xl text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-5xl">
-            Nine years of building, in the order it happened
+            Every role and every certification, in the order it happened
           </h2>
           <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
             Scroll to move through it. Roles and certifications share one spine, so you

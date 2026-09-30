@@ -86,7 +86,10 @@ export function TimelineCard({ entry, index, side, isActive, onActivate }: Timel
   const pointerY = useMotionValue(0);
   const hoverRotateY = useSpring(useTransform(pointerX, [-0.5, 0.5], [-9, 9]), POINTER_SPRING);
   const hoverRotateX = useSpring(useTransform(pointerY, [-0.5, 0.5], [7, -7]), POINTER_SPRING);
-  const sheenOpacity = useSpring(useMotionValue(0), POINTER_SPRING);
+  // The spring reads `sheenTarget`, so the target is what gets set — writing to a
+  // spring's own output would just be overridden by its source on the next frame.
+  const sheenTarget = useMotionValue(0);
+  const sheenOpacity = useSpring(sheenTarget, POINTER_SPRING);
 
   const sheenX = useTransform(pointerX, (value) => `${(value + 0.5) * 100}%`);
   const sheenY = useTransform(pointerY, (value) => `${(value + 0.5) * 100}%`);
@@ -106,16 +109,16 @@ export function TimelineCard({ entry, index, side, isActive, onActivate }: Timel
       if (!bounds) return;
       pointerX.set((event.clientX - bounds.left) / bounds.width - 0.5);
       pointerY.set((event.clientY - bounds.top) / bounds.height - 0.5);
-      sheenOpacity.set(1);
+      sheenTarget.set(1);
     },
-    [pointerX, pointerY, prefersReducedMotion, sheenOpacity],
+    [pointerX, pointerY, prefersReducedMotion, sheenTarget],
   );
 
   const handlePointerLeave = useCallback(() => {
     pointerX.set(0);
     pointerY.set(0);
-    sheenOpacity.set(0);
-  }, [pointerX, pointerY, sheenOpacity]);
+    sheenTarget.set(0);
+  }, [pointerX, pointerY, sheenTarget]);
 
   const passStyle: MotionStyle = prefersReducedMotion
     ? { opacity: fadeOnly }
@@ -142,7 +145,7 @@ export function TimelineCard({ entry, index, side, isActive, onActivate }: Timel
             onPointerMove={handlePointerMove}
             onPointerLeave={handlePointerLeave}
             style={{ rotateX: hoverRotateX, rotateY: hoverRotateY }}
-            className="preserve-3d surface-slab group/card relative overflow-hidden rounded-3xl p-6 sm:p-7"
+            className="surface-slab relative overflow-hidden rounded-3xl p-6 sm:p-7"
           >
             {/* Pointer-tracked specular sheen. */}
             <motion.div
@@ -312,8 +315,12 @@ function SpineNode({
           transition={{ duration: 0.55, ease: "easeOut" }}
         />
         <motion.span
-          className="relative size-2.5 rounded-full ring-4"
-          style={{ backgroundColor: accent, ["--tw-ring-color" as string]: "var(--background)" }}
+          className="relative size-2.5 rounded-full"
+          style={{
+            backgroundColor: accent,
+            // Punches the node out of the spine line running behind it.
+            boxShadow: "0 0 0 4px var(--background)",
+          }}
           animate={{ scale: isActive ? 1.25 : 0.72, opacity: isActive ? 1 : 0.5 }}
           transition={{ duration: 0.45, ease: "easeOut" }}
         />
