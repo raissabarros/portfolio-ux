@@ -147,10 +147,33 @@
   .label-mono {
     @apply font-mono text-[0.6875rem] leading-none tracking-[0.18em] uppercase;
   }
+
+  /*
+   * The timeline's vertical rail. The fade has to be expressed in pixels: the
+   * list runs several thousand pixels tall, so a percentage-based fade leaves
+   * the line invisible everywhere except a thin band at its midpoint.
+   *
+   * The mask lives on the container so it also clips the progress fill nested
+   * inside, keeping both ends of the rail consistent.
+   */
+  .timeline-spine {
+    background: color-mix(in oklab, white 16%, transparent);
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      black 96px,
+      black calc(100% - 96px),
+      transparent 100%
+    );
+  }
 }
 
+/*
+ * Tight enough that a card's tilt is actually legible. Much beyond ~1200px the
+ * rotation flattens out into something you have to look for.
+ */
 @utility perspective-stage {
-  perspective: 1600px;
+  perspective: 1100px;
   perspective-origin: 50% 45%;
 }
 

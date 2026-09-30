@@ -37,6 +37,17 @@ const KIND_STYLES = {
   },
 } as const;
 
+/**
+ * Keyframe positions for the 3D pass, as a fraction of the card's trip across
+ * the viewport. The tilt ramps across nearly the whole trip rather than
+ * resolving early — front-loading it put the steep angles below the fold, so by
+ * the time a card was comfortably in view it already looked flat.
+ *
+ * The narrow 0.44–0.56 plateau is the one stretch where the card sits square to
+ * the viewer, which is what keeps its body text readable.
+ */
+const TILT = [0, 0.44, 0.56, 1];
+
 /** Soft, slightly lagging spring — the lag is what makes the pass feel physical. */
 const SCROLL_SPRING = { stiffness: 130, damping: 32, mass: 0.35, restDelta: 0.0005 };
 const POINTER_SPRING = { stiffness: 220, damping: 26, mass: 0.4 };
@@ -67,18 +78,17 @@ export function TimelineCard({ entry, index, side, isActive, onActivate }: Timel
   });
   const pass = useSpring(scrollYProgress, SCROLL_SPRING);
 
-  // The card settles flat and frontmost across the 0.4–0.6 plateau, which is
-  // roughly the time it spends near the middle of the viewport.
-  const opacity = useTransform(pass, [0, 0.17, 0.66, 0.97], [0, 1, 1, 0.38]);
-  const y = useTransform(pass, [0, 0.2, 0.62, 1], [88, 0, 0, -64]);
-  const rotateY = useTransform(
-    pass,
-    [0, 0.4, 0.6, 1],
-    [tiltDirection * 20, 0, 0, tiltDirection * -15],
-  );
-  const rotateX = useTransform(pass, [0, 0.4, 0.6, 1], [11, 0, 0, -8]);
-  const translateZ = useTransform(pass, [0, 0.4, 0.6, 1], [-170, 0, 0, -120]);
-  const scale = useTransform(pass, [0, 0.4, 0.6, 1], [0.9, 1, 1, 0.94]);
+  const opacity = useTransform(pass, [0, 0.16, 0.56, 0.94], [0, 1, 1, 0.34]);
+  const y = useTransform(pass, TILT, [70, 0, 0, -58]);
+  const rotateY = useTransform(pass, TILT, [
+    tiltDirection * 30,
+    0,
+    0,
+    tiltDirection * -22,
+  ]);
+  const rotateX = useTransform(pass, TILT, [15, 0, 0, -11]);
+  const translateZ = useTransform(pass, TILT, [-170, 0, 0, -130]);
+  const scale = useTransform(pass, TILT, [0.92, 1, 1, 0.95]);
   const fadeOnly = useTransform(pass, [0, 0.15], [0, 1]);
 
   // Pointer parallax, normalised to -0.5…0.5 across the card.
@@ -128,7 +138,7 @@ export function TimelineCard({ entry, index, side, isActive, onActivate }: Timel
     <li
       ref={rowRef}
       id={entry.id}
-      className="relative scroll-mt-32 pl-14 md:grid md:grid-cols-2 md:gap-x-14 md:pl-0 lg:gap-x-20"
+      className="relative scroll-mt-32 pl-10 md:grid md:grid-cols-2 md:gap-x-14 md:pl-0 lg:gap-x-20"
     >
       <SpineNode accent={kind.accent} isActive={isActive} ongoing={ongoing} />
 
@@ -305,10 +315,7 @@ function SpineNode({
   ongoing: boolean;
 }) {
   return (
-    <span
-      aria-hidden
-      className="absolute top-8 left-[1.375rem] z-10 -translate-x-1/2 md:left-1/2"
-    >
+    <span aria-hidden className="absolute top-8 left-4 z-10 -translate-x-1/2 md:left-1/2">
       <span className="relative flex size-4 items-center justify-center">
         <motion.span
           className="absolute inset-0 rounded-full"

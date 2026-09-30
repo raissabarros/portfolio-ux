@@ -20,10 +20,14 @@ interface TimelineFiltersProps {
 
 export function TimelineFilters({ value, onChange, counts }: TimelineFiltersProps) {
   return (
+    /*
+     * Stacks into full-width rows on narrow screens. Wrapping a horizontal row
+     * instead left "Certifications" orphaned and centred on a second line.
+     */
     <div
       role="group"
       aria-label="Filter timeline entries"
-      className="surface-glass inline-flex w-full flex-wrap gap-1 rounded-2xl p-1.5 sm:w-auto"
+      className="surface-glass flex w-full flex-col gap-1 rounded-2xl p-1.5 sm:w-auto sm:flex-row"
     >
       {OPTIONS.map((option) => {
         const isSelected = value === option.value;
@@ -35,7 +39,7 @@ export function TimelineFilters({ value, onChange, counts }: TimelineFiltersProp
             aria-pressed={isSelected}
             onClick={() => onChange(option.value)}
             className={cn(
-              "relative flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors sm:flex-initial",
+              "relative flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors sm:justify-center",
               "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
               isSelected ? "text-foreground" : "text-muted-foreground hover:text-foreground/80",
             )}
@@ -49,7 +53,7 @@ export function TimelineFilters({ value, onChange, counts }: TimelineFiltersProp
             ) : null}
             <option.Icon className="relative size-4" aria-hidden />
             <span className="relative">{option.label}</span>
-            <span className="relative font-mono text-[0.6875rem] text-muted-foreground">
+            <span className="relative ml-auto font-mono text-[0.6875rem] text-muted-foreground sm:ml-0">
               {counts[option.value]}
             </span>
           </button>

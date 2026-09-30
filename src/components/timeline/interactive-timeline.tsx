@@ -75,7 +75,7 @@ export function InteractiveTimeline() {
     <section
       ref={sectionRef}
       id="timeline"
-      className="relative mx-auto w-full max-w-6xl scroll-mt-4 px-5 py-24 sm:px-8 sm:py-32"
+      className="relative mx-auto w-full max-w-6xl scroll-mt-4 px-4 py-24 sm:px-8 sm:py-32"
     >
       <header className="flex flex-col gap-8">
         <div className="flex flex-col gap-4">
@@ -118,7 +118,7 @@ export function InteractiveTimeline() {
           >
             <div
               aria-hidden
-              className="absolute top-0 bottom-0 left-[1.375rem] w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-border to-transparent md:left-1/2"
+              className="timeline-spine absolute top-0 bottom-0 left-4 w-px -translate-x-1/2 md:left-1/2"
             >
               <motion.div
                 className="absolute inset-0"
