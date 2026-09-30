@@ -70,10 +70,20 @@
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.72 0.17 273 / 55%);
 
-  /* Accent ramp shared by the timeline spine, node glows and card sheens. */
+  /* Accent ramp shared by node glows, card sheens, chips and links. */
   --glow-1: oklch(0.7 0.19 282);
   --glow-2: oklch(0.79 0.14 231);
   --glow-3: oklch(0.86 0.13 187);
+
+  /*
+   * The spine's progress fill gets its own ramp rather than reusing the accent
+   * tokens end to end. --glow-3 is tuned to stay legible as text on a dark
+   * background, which makes it light enough that a 2px line painted in it reads
+   * as white instead of cyan — exactly the distinction the fill exists to make.
+   */
+  --spine-from: oklch(0.6 0.23 288);
+  --spine-mid: oklch(0.66 0.18 242);
+  --spine-to: oklch(0.72 0.16 196);
 
   --radius: 0.75rem;
 }
@@ -157,7 +167,7 @@
    * inside, keeping both ends of the rail consistent.
    */
   .timeline-spine {
-    background: color-mix(in oklab, white 13%, transparent);
+    background: color-mix(in oklab, white 18%, transparent);
     --spine-fade: linear-gradient(
       to bottom,
       transparent 0,

@@ -129,7 +129,7 @@ export function InteractiveTimeline() {
                 style={{
                   clipPath: spineClip,
                   background:
-                    "linear-gradient(to bottom, var(--glow-1), var(--glow-2) 55%, var(--glow-3))",
+                    "linear-gradient(to bottom, var(--spine-from), var(--spine-mid) 55%, var(--spine-to))",
                 }}
               />
               {/* Travelling head that marks the reading position. */}
@@ -193,7 +193,7 @@ function Scrubber({ progress, position, total, year, label }: ScrubberProps) {
               style={{
                 scaleX: progress,
                 background:
-                  "linear-gradient(to right, var(--glow-1), var(--glow-2), var(--glow-3))",
+                  "linear-gradient(to right, var(--spine-from), var(--spine-mid), var(--spine-to))",
               }}
             />
           </div>
