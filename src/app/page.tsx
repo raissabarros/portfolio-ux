@@ -107,7 +107,7 @@ function LatestPanel({
     <div className="relative hidden lg:block">
       <div
         aria-hidden
-        className="timeline-spine absolute top-3 bottom-3 left-1.5 w-px -translate-x-1/2"
+        className="timeline-spine-stub absolute top-3 bottom-3 left-1.5 w-px -translate-x-1/2"
       />
 
       <ul className="flex flex-col gap-4 pl-10">
