@@ -116,9 +116,13 @@ export function InteractiveTimeline() {
             transition={{ duration: 0.35, ease: "easeOut" }}
             className="relative mt-10"
           >
+            {/*
+              2px rather than a hairline: at 1px the fill's colour ramp washes out
+              to the same grey as the unfilled track behind it.
+            */}
             <div
               aria-hidden
-              className="timeline-spine absolute top-0 bottom-0 left-4 w-px -translate-x-1/2 md:left-1/2"
+              className="timeline-spine absolute top-0 bottom-0 left-4 w-0.5 -translate-x-1/2 md:left-1/2"
             >
               <motion.div
                 className="absolute inset-0"

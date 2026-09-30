@@ -157,14 +157,16 @@
    * inside, keeping both ends of the rail consistent.
    */
   .timeline-spine {
-    background: color-mix(in oklab, white 16%, transparent);
-    mask-image: linear-gradient(
+    background: color-mix(in oklab, white 13%, transparent);
+    --spine-fade: linear-gradient(
       to bottom,
       transparent 0,
       black 64px,
       black calc(100% - 64px),
       transparent 100%
     );
+    -webkit-mask-image: var(--spine-fade);
+    mask-image: var(--spine-fade);
   }
 
   /*
@@ -175,8 +177,8 @@
     background: linear-gradient(
       to bottom,
       transparent,
-      color-mix(in oklab, white 16%, transparent) 25%,
-      color-mix(in oklab, white 16%, transparent) 75%,
+      color-mix(in oklab, white 24%, transparent) 25%,
+      color-mix(in oklab, white 24%, transparent) 75%,
       transparent
     );
   }
