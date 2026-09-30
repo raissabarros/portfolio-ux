@@ -25,6 +25,9 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
         touchMultiplier: 1.6,
         smoothWheel: !prefersReducedMotion,
         syncTouch: false,
+        // Lets in-page links ease to their target instead of jumping, which the
+        // browser would otherwise do natively behind Lenis's back.
+        anchors: !prefersReducedMotion,
       }}
     >
       {children}
