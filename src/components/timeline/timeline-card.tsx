@@ -177,15 +177,17 @@ export function TimelineCard({ entry, index, side, isActive, onActivate }: Timel
                   ) : null}
                 </div>
 
+                {/* Collapses to icon-only on narrow cards rather than disappearing,
+                    so the kind stays legible without relying on colour alone. */}
                 <span
-                  className="label-mono hidden shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 sm:inline-flex"
+                  className="label-mono inline-flex shrink-0 items-center gap-1.5 rounded-full px-2 py-1.5 sm:px-2.5"
                   style={{
                     color: kind.accent,
                     backgroundColor: kind.accentSoft,
                   }}
                 >
                   <kind.Icon className="size-3" aria-hidden />
-                  {kind.label}
+                  <span className="sr-only sm:not-sr-only">{kind.label}</span>
                 </span>
               </header>
 
