@@ -1,0 +1,61 @@
+"use client";
+
+import { motion } from "motion/react";
+import { BadgeCheck, Briefcase, LayoutList, type LucideIcon } from "lucide-react";
+
+import type { TimelineFilter } from "@/lib/timeline";
+import { cn } from "cn";
+
+const OPTIONS: ReadonlyArray<{ value: TimelineFilter; label: string; Icon: LucideIcon }> = [
+  { value: "all", label: "Everything", Icon: LayoutList },
+  { value: "experience", label: "Experience", Icon: Briefcase },
+  { value: "certification", label: "Certifications", Icon: BadgeCheck },
+];
+
+interface TimelineFiltersProps {
+  value: TimelineFilter;
+  onChange: (value: TimelineFilter) => void;
+  counts: Record<TimelineFilter, number>;
+}
+
+export function TimelineFilters({ value, onChange, counts }: TimelineFiltersProps) {
+  return (
+    <div
+      role="tablist"
+      aria-label="Filter timeline entries"
+      className="surface-glass inline-flex w-full flex-wrap gap-1 rounded-2xl p-1.5 sm:w-auto"
+    >
+      {OPTIONS.map((option) => {
+        const isSelected = value === option.value;
+
+        return (
+          <button
+            key={option.value}
+            type="button"
+            role="tab"
+            aria-selected={isSelected}
+            onClick={() => onChange(option.value)}
+            className={cn(
+              "relative flex flex-1 items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors sm:flex-initial",
+              "focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+              isSelected ? "text-foreground" : "text-muted-foreground hover:text-foreground/80",
+            )}
+          >
+            {isSelected ? (
+              <motion.span
+                layoutId="timeline-filter-pill"
+                className="absolute inset-0 rounded-xl border border-white/10 bg-white/[0.07]"
+                transition={{ type: "spring", stiffness: 380, damping: 32 }}
+              />
+            ) : null}
+            <option.Icon className="relative size-4" aria-hidden />
+            <span className="relative">{option.label}</span>
+            <span className="relative font-mono text-[0.6875rem] text-muted-foreground">
+              {counts[option.value]}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}

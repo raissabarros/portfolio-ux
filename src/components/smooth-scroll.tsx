@@ -1,0 +1,33 @@
+"use client";
+
+import { ReactLenis } from "lenis/react";
+import { useReducedMotion } from "motion/react";
+import type { ReactNode } from "react";
+
+/**
+ * Lenis drives the page's inertial scrolling, which is what gives the timeline
+ * its glide instead of the step-per-notch feel of a native wheel event.
+ *
+ * Lenis still writes to the real scroll position, so `useScroll` inside the
+ * timeline keeps working untouched.
+ */
+export function SmoothScroll({ children }: { children: ReactNode }) {
+  const prefersReducedMotion = useReducedMotion();
+
+  return (
+    <ReactLenis
+      root
+      options={{
+        // `lerp` beats `duration` for wheel input: it eases toward the target
+        // continuously instead of restarting a timed tween on every notch.
+        lerp: prefersReducedMotion ? 1 : 0.085,
+        wheelMultiplier: 0.85,
+        touchMultiplier: 1.6,
+        smoothWheel: !prefersReducedMotion,
+        syncTouch: false,
+      }}
+    >
+      {children}
+    </ReactLenis>
+  );
+}

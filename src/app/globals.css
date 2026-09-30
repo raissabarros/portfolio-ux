@@ -1,0 +1,185 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "lenis/dist/lenis.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-geist-sans);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  --color-glow-1: var(--glow-1);
+  --color-glow-2: var(--glow-2);
+  --color-glow-3: var(--glow-3);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/*
+ * The portfolio renders dark-only, so `:root` and `.dark` intentionally hold the
+ * same values. Keeping both in sync lets shadcn primitives resolve their tokens
+ * whether or not they sit inside the `.dark` scope.
+ */
+:root,
+.dark {
+  --background: oklch(0.16 0.018 274);
+  --foreground: oklch(0.97 0.005 270);
+
+  --card: oklch(0.21 0.022 274);
+  --card-foreground: oklch(0.97 0.005 270);
+  --popover: oklch(0.2 0.022 274);
+  --popover-foreground: oklch(0.97 0.005 270);
+
+  --primary: oklch(0.72 0.17 273);
+  --primary-foreground: oklch(0.15 0.02 274);
+  --secondary: oklch(0.27 0.025 274);
+  --secondary-foreground: oklch(0.97 0.005 270);
+  --muted: oklch(0.26 0.022 274);
+  --muted-foreground: oklch(0.7 0.02 272);
+  --accent: oklch(0.29 0.03 274);
+  --accent-foreground: oklch(0.97 0.005 270);
+  --destructive: oklch(0.66 0.2 22);
+
+  --border: oklch(1 0 0 / 11%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.72 0.17 273 / 55%);
+
+  /* Accent ramp shared by the timeline spine, node glows and card sheens. */
+  --glow-1: oklch(0.7 0.19 282);
+  --glow-2: oklch(0.79 0.14 231);
+  --glow-3: oklch(0.86 0.13 187);
+
+  --radius: 0.75rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  html {
+    @apply font-sans;
+    /* Lenis drives the smooth scrolling, so no native smooth behaviour. */
+    scroll-behavior: auto;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--glow-2) 35%, transparent);
+    color: var(--foreground);
+  }
+}
+
+@layer components {
+  /*
+   * Slab used by every timeline card. The inset highlight fakes a lit top edge,
+   * which is what sells the panels as physical objects once they tilt.
+   *
+   * Deliberately no `backdrop-filter`: these are transformed in 3D on every
+   * scroll frame, and compositing a blurred backdrop per card is the one thing
+   * that reliably drops frames here. The layered gradient reads as glass anyway.
+   */
+  .surface-slab,
+  .surface-glass {
+    background:
+      linear-gradient(
+        180deg,
+        color-mix(in oklab, white 7%, transparent) 0%,
+        color-mix(in oklab, white 2.5%, transparent) 42%,
+        color-mix(in oklab, white 1%, transparent) 100%
+      ),
+      color-mix(in oklab, var(--background) 72%, black);
+    border: 1px solid color-mix(in oklab, white 11%, transparent);
+    box-shadow:
+      inset 0 1px 0 0 color-mix(in oklab, white 12%, transparent),
+      0 1px 2px -1px oklch(0 0 0 / 0.6),
+      0 24px 48px -24px oklch(0 0 0 / 0.75);
+  }
+
+  /* Same slab, plus the blur — for static chrome that never transforms. */
+  .surface-glass {
+    backdrop-filter: blur(16px) saturate(140%);
+  }
+
+  .text-gradient-accent {
+    background: linear-gradient(
+      100deg,
+      var(--glow-1) 0%,
+      var(--glow-2) 48%,
+      var(--glow-3) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Micro-label used for kickers, dates and metadata rows. */
+  .label-mono {
+    @apply font-mono text-[0.6875rem] leading-none tracking-[0.18em] uppercase;
+  }
+}
+
+@utility perspective-stage {
+  perspective: 1600px;
+  perspective-origin: 50% 45%;
+}
+
+@utility preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* Faint blueprint grid that anchors the 3D cards to a floor. */
+@utility bg-blueprint {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklab, white 4%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, white 4%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 56px 56px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

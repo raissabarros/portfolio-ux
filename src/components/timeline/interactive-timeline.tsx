@@ -1,0 +1,215 @@
+"use client";
+
+import { useLenis } from "lenis/react";
+import { SearchX } from "lucide-react";
+import {
+  motion,
+  useMotionTemplate,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+} from "motion/react";
+import { useCallback, useMemo, useRef, useState } from "react";
+
+import { TimelineCard } from "@/components/timeline/timeline-card";
+import { TimelineFilters } from "@/components/timeline/timeline-filters";
+import { countByKind, getTimelineEntries, getYear, type TimelineFilter } from "@/lib/timeline";
+
+const SPINE_SPRING = { stiffness: 110, damping: 28, mass: 0.3, restDelta: 0.0005 };
+
+export function InteractiveTimeline() {
+  const [filter, setFilter] = useState<TimelineFilter>("all");
+  const [activeIndex, setActiveIndex] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const lenis = useLenis();
+
+  const entries = useMemo(() => getTimelineEntries(filter), [filter]);
+
+  const counts = useMemo<Record<TimelineFilter, number>>(
+    () => ({
+      all: countByKind("experience") + countByKind("certification"),
+      experience: countByKind("experience"),
+      certification: countByKind("certification"),
+    }),
+    [],
+  );
+
+  // Progress along the list, measured against the same 60% line the cards use to
+  // decide what is "current", so the spine and the scrubber stay in agreement.
+  const { scrollYProgress } = useScroll({
+    target: listRef,
+    offset: ["start 60%", "end 60%"],
+  });
+  const spineProgress = useSpring(scrollYProgress, SPINE_SPRING);
+
+  // Revealing a full-height gradient by clipping keeps the colour ramp at a
+  // fixed scale; animating scaleY would squash the whole ramp into the fill.
+  const spineRemaining = useTransform(spineProgress, [0, 1], [100, 0]);
+  const spineClip = useMotionTemplate`inset(0 0 ${spineRemaining}% 0)`;
+  const spineHeadTop = useMotionTemplate`${useTransform(spineProgress, [0, 1], [0, 100])}%`;
+
+  const handleFilterChange = useCallback(
+    (next: TimelineFilter) => {
+      setFilter(next);
+      setActiveIndex(0);
+
+      // Only pull the reader back when the section header has already scrolled
+      // off — otherwise they are at the top already and a jump would be noise.
+      const section = sectionRef.current;
+      if (section && section.getBoundingClientRect().top < 0) {
+        lenis?.scrollTo(section, { offset: -16 });
+      }
+    },
+    [lenis],
+  );
+
+  const handleActivate = useCallback((index: number) => setActiveIndex(index), []);
+
+  const boundedIndex = Math.min(activeIndex, Math.max(entries.length - 1, 0));
+  const activeEntry = entries[boundedIndex];
+
+  return (
+    <section
+      ref={sectionRef}
+      id="timeline"
+      className="relative mx-auto w-full max-w-6xl scroll-mt-4 px-5 py-24 sm:px-8 sm:py-32"
+    >
+      <header className="flex flex-col gap-8">
+        <div className="flex flex-col gap-4">
+          <span className="label-mono text-gradient-accent">Career timeline</span>
+          <h2 className="max-w-2xl text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-5xl">
+            Nine years of building, in the order it happened
+          </h2>
+          <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
+            Scroll to move through it. Roles and certifications share one spine, so you
+            can see when each qualification landed against the work it came out of.
+          </p>
+        </div>
+
+        <TimelineFilters value={filter} onChange={handleFilterChange} counts={counts} />
+      </header>
+
+      {entries.length === 0 ? (
+        <EmptyState />
+      ) : (
+        <>
+          <Scrubber
+            progress={spineProgress}
+            position={boundedIndex + 1}
+            total={entries.length}
+            year={activeEntry ? getYear(activeEntry.start) : null}
+            label={activeEntry?.title ?? ""}
+          />
+
+          {/*
+            Keyed on the filter so React swaps the list outright. A crossfade here
+            would keep both lists in flow and briefly double the page height.
+          */}
+          <motion.div
+            key={filter}
+            ref={listRef}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.35, ease: "easeOut" }}
+            className="relative mt-10"
+          >
+            <div
+              aria-hidden
+              className="absolute top-0 bottom-0 left-[1.375rem] w-px -translate-x-1/2 bg-gradient-to-b from-transparent via-border to-transparent md:left-1/2"
+            >
+              <motion.div
+                className="absolute inset-0"
+                style={{
+                  clipPath: spineClip,
+                  background:
+                    "linear-gradient(to bottom, var(--glow-1), var(--glow-2) 55%, var(--glow-3))",
+                }}
+              />
+              {/* Travelling head that marks the reading position. */}
+              <motion.div
+                className="absolute left-1/2 size-2 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                style={{
+                  top: spineHeadTop,
+                  background: "var(--glow-2)",
+                  boxShadow: "0 0 24px 6px color-mix(in oklab, var(--glow-2) 45%, transparent)",
+                }}
+              />
+            </div>
+
+            <ol className="flex flex-col gap-14 md:gap-24">
+              {entries.map((entry, index) => (
+                <TimelineCard
+                  key={entry.id}
+                  entry={entry}
+                  index={index}
+                  side={index % 2 === 0 ? "left" : "right"}
+                  isActive={index === boundedIndex}
+                  onActivate={handleActivate}
+                />
+              ))}
+            </ol>
+          </motion.div>
+        </>
+      )}
+    </section>
+  );
+}
+
+interface ScrubberProps {
+  progress: MotionValue<number>;
+  position: number;
+  total: number;
+  year: number | null;
+  label: string;
+}
+
+/**
+ * Sticks to the top of the viewport while the timeline is on screen and reports
+ * where the reader is: year, entry title, and how far through the list.
+ */
+function Scrubber({ progress, position, total, year, label }: ScrubberProps) {
+  const pad = (value: number) => String(value).padStart(2, "0");
+
+  return (
+    <div className="pointer-events-none sticky top-4 z-30 mt-10 flex justify-center">
+      <div className="surface-glass pointer-events-auto flex w-full max-w-md items-center gap-4 rounded-2xl px-4 py-3">
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <div className="flex items-baseline gap-2.5">
+            <span className="font-mono text-base leading-none font-semibold tabular-nums">
+              {year ?? "—"}
+            </span>
+            <span className="min-w-0 flex-1 truncate text-xs text-muted-foreground">{label}</span>
+          </div>
+          <div className="h-[3px] w-full overflow-hidden rounded-full bg-white/10">
+            <motion.div
+              className="h-full w-full origin-left rounded-full"
+              style={{
+                scaleX: progress,
+                background:
+                  "linear-gradient(to right, var(--glow-1), var(--glow-2), var(--glow-3))",
+              }}
+            />
+          </div>
+        </div>
+        <span className="label-mono shrink-0 tabular-nums text-muted-foreground">
+          {pad(position)} / {pad(total)}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function EmptyState() {
+  return (
+    <div className="surface-glass mt-10 flex flex-col items-center gap-3 rounded-3xl px-6 py-16 text-center">
+      <SearchX className="size-6 text-muted-foreground" aria-hidden />
+      <p className="text-sm font-medium">Nothing recorded under this filter yet</p>
+      <p className="max-w-sm text-sm text-muted-foreground">
+        Add an entry to <code className="font-mono text-xs">src/data/timeline.ts</code> and it will
+        show up here on the next reload.
+      </p>
+    </div>
+  );
+}

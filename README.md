@@ -1,0 +1,109 @@
+# Portfolio — Interactive Career Timeline
+
+A scroll-driven timeline component for a portfolio site. Professional experience and
+certifications share a single vertical spine, and each entry is a glass slab that
+tilts through 3D space as it passes the middle of the viewport.
+
+## Running it locally
+
+```bash
+npm install
+npm run dev
+```
+
+Then open <http://127.0.0.1:43917>.
+
+No environment variables, database or external services are needed — the timeline
+renders entirely from a local data file.
+
+Other scripts:
+
+```bash
+npm run build      # production build
+npm run typecheck  # tsc --noEmit
+npm run lint       # eslint
+```
+
+## Editing the content
+
+Everything on the timeline comes from one array:
+
+```
+src/data/timeline.ts
+```
+
+> The entries currently in that file are **placeholders**. Replace them with your
+> real roles and certifications — no other file needs to change.
+
+Each entry looks like this:
+
+```ts
+{
+  id: "lead-product-engineer",       // stable key, also the #anchor
+  kind: "experience",                // "experience" | "certification"
+  title: "Lead Product Engineer",    // role, or certification name
+  org: "Northbeam Studio",           // employer, or issuer
+  orgDetail: "Design studio, 40 people",   // optional line under the title
+  location: "Remote — São Paulo, BR",      // optional
+  start: "2024-02",                  // YYYY-MM
+  end: null,                         // YYYY-MM, or null while ongoing
+  summary: "One or two sentences of context.",
+  highlights: ["Concrete outcome", "Another one"],   // optional bullets
+  skills: ["TypeScript", "Next.js"],                 // optional chips
+  credentialId: "AWS-SAA-2025-041872",               // certifications only
+  credentialUrl: "https://aws.amazon.com/verification",
+}
+```
+
+Derived automatically, so you never hand-maintain them:
+
+- **Ordering** — newest `start` first, regardless of array order.
+- **Date labels** — `"Feb 2024 — Present"` for roles, `"Issued Mar 2025"` for certifications.
+- **Durations** — `"2 yr 5 mo"`, recalculated against today for ongoing roles.
+- **Counts and "years shipping"** — the filter tabs and hero stats.
+- **Monograms** — the initials badge on each card, from the org name.
+
+`end: null` marks a role as current, which adds a pulsing ring to its spine node
+and a "Current" chip to the card.
+
+## How the motion works
+
+| Layer | Mechanism |
+| --- | --- |
+| Page scrolling | [Lenis](https://github.com/darkroomengineering/lenis) in `src/components/smooth-scroll.tsx`, using `lerp` so wheel input eases continuously instead of restarting a tween per notch |
+| Card 3D pass | `useScroll` per row, spring-smoothed, mapped to `rotateX` / `rotateY` / `translateZ` / `scale` / `opacity` |
+| Spine fill | One `useScroll` over the whole list, revealing a full-height gradient via `clip-path` so the colour ramp keeps a fixed scale |
+| Active entry | `useInView` with a thin band at the viewport's middle, lifted into the sticky scrubber and the spine node glow |
+| Pointer tilt | Independent springs on a nested transform layer, plus a pointer-tracked specular sheen |
+
+Cards alternate sides of the spine on `md` and up, and collapse to a single
+left-aligned column below that. Each card gets its own `perspective` so slabs at
+the edge of a wide viewport are not distorted by a shared vanishing point.
+
+Everything is gated behind `prefers-reduced-motion`: Lenis drops to `lerp: 1`, the
+3D pass becomes a plain fade, and pointer tilt is disabled.
+
+## Layout
+
+```
+src/
+  app/
+    layout.tsx                 fonts, smooth-scroll and tooltip providers
+    page.tsx                   hero, timeline, footer, background ambience
+    globals.css                dark-only tokens, accent ramp, slab + grid utilities
+  components/
+    smooth-scroll.tsx          Lenis provider
+    timeline/
+      interactive-timeline.tsx spine, sticky scrubber, filtering, empty state
+      timeline-card.tsx        one entry: scroll-linked 3D pass + pointer tilt
+      timeline-filters.tsx     Everything / Experience / Certifications tabs
+    ui/                        shadcn/ui primitives
+  data/
+    timeline.ts                ← the only file you need to edit
+  lib/
+    timeline.ts                sorting, date formatting, durations, monograms
+```
+
+## Stack
+
+Next.js 16 (App Router) · TypeScript · Tailwind CSS v4 · shadcn/ui · Motion · Lenis

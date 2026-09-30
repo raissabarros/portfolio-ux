@@ -1,0 +1,355 @@
+"use client";
+
+import {
+  motion,
+  useInView,
+  useMotionTemplate,
+  useMotionValue,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionStyle,
+} from "motion/react";
+import { ArrowUpRight, BadgeCheck, Briefcase } from "lucide-react";
+import { useCallback, useEffect, useRef } from "react";
+
+import type { TimelineEntry } from "@/data/timeline";
+import { formatDuration, formatPeriod, getYear, isOngoing, monogram } from "@/lib/timeline";
+import { cn } from "cn";
+
+/**
+ * Experiences and certifications each own one end of the accent ramp, so the
+ * two kinds stay distinguishable even when the filter is set to "all".
+ */
+const KIND_STYLES = {
+  experience: {
+    label: "Experience",
+    Icon: Briefcase,
+    accent: "var(--glow-1)",
+    accentSoft: "color-mix(in oklab, var(--glow-1) 22%, transparent)",
+  },
+  certification: {
+    label: "Certification",
+    Icon: BadgeCheck,
+    accent: "var(--glow-3)",
+    accentSoft: "color-mix(in oklab, var(--glow-3) 22%, transparent)",
+  },
+} as const;
+
+/** Soft, slightly lagging spring — the lag is what makes the pass feel physical. */
+const SCROLL_SPRING = { stiffness: 130, damping: 32, mass: 0.35, restDelta: 0.0005 };
+const POINTER_SPRING = { stiffness: 220, damping: 26, mass: 0.4 };
+
+interface TimelineCardProps {
+  entry: TimelineEntry;
+  index: number;
+  /** Which side of the spine this row sits on at `md` and up. */
+  side: "left" | "right";
+  isActive: boolean;
+  onActivate: (index: number) => void;
+}
+
+export function TimelineCard({ entry, index, side, isActive, onActivate }: TimelineCardProps) {
+  const rowRef = useRef<HTMLLIElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+
+  const kind = KIND_STYLES[entry.kind];
+  const ongoing = isOngoing(entry);
+  const tiltDirection = side === "left" ? -1 : 1;
+
+  // 0 → row's top edge is entering from the bottom of the viewport.
+  // 1 → row's bottom edge has reached the top of the viewport.
+  const { scrollYProgress } = useScroll({
+    target: rowRef,
+    offset: ["start 95%", "end 5%"],
+  });
+  const pass = useSpring(scrollYProgress, SCROLL_SPRING);
+
+  // The card settles flat and frontmost across the 0.4–0.6 plateau, which is
+  // roughly the time it spends near the middle of the viewport.
+  const opacity = useTransform(pass, [0, 0.17, 0.66, 0.97], [0, 1, 1, 0.38]);
+  const y = useTransform(pass, [0, 0.2, 0.62, 1], [88, 0, 0, -64]);
+  const rotateY = useTransform(
+    pass,
+    [0, 0.4, 0.6, 1],
+    [tiltDirection * 20, 0, 0, tiltDirection * -15],
+  );
+  const rotateX = useTransform(pass, [0, 0.4, 0.6, 1], [11, 0, 0, -8]);
+  const translateZ = useTransform(pass, [0, 0.4, 0.6, 1], [-170, 0, 0, -120]);
+  const scale = useTransform(pass, [0, 0.4, 0.6, 1], [0.9, 1, 1, 0.94]);
+  const fadeOnly = useTransform(pass, [0, 0.15], [0, 1]);
+
+  // Pointer parallax, normalised to -0.5…0.5 across the card.
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const hoverRotateY = useSpring(useTransform(pointerX, [-0.5, 0.5], [-9, 9]), POINTER_SPRING);
+  const hoverRotateX = useSpring(useTransform(pointerY, [-0.5, 0.5], [7, -7]), POINTER_SPRING);
+  const sheenOpacity = useSpring(useMotionValue(0), POINTER_SPRING);
+
+  const sheenX = useTransform(pointerX, (value) => `${(value + 0.5) * 100}%`);
+  const sheenY = useTransform(pointerY, (value) => `${(value + 0.5) * 100}%`);
+  const sheen = useMotionTemplate`radial-gradient(420px circle at ${sheenX} ${sheenY}, color-mix(in oklab, ${kind.accent} 26%, transparent), transparent 68%)`;
+
+  // A thin band across the middle of the viewport decides which entry the
+  // progress rail and spine treat as current.
+  const inFocusBand = useInView(rowRef, { margin: "-45% 0px -45% 0px" });
+  useEffect(() => {
+    if (inFocusBand) onActivate(index);
+  }, [inFocusBand, index, onActivate]);
+
+  const handlePointerMove = useCallback(
+    (event: React.PointerEvent<HTMLDivElement>) => {
+      if (prefersReducedMotion || event.pointerType !== "mouse") return;
+      const bounds = cardRef.current?.getBoundingClientRect();
+      if (!bounds) return;
+      pointerX.set((event.clientX - bounds.left) / bounds.width - 0.5);
+      pointerY.set((event.clientY - bounds.top) / bounds.height - 0.5);
+      sheenOpacity.set(1);
+    },
+    [pointerX, pointerY, prefersReducedMotion, sheenOpacity],
+  );
+
+  const handlePointerLeave = useCallback(() => {
+    pointerX.set(0);
+    pointerY.set(0);
+    sheenOpacity.set(0);
+  }, [pointerX, pointerY, sheenOpacity]);
+
+  const passStyle: MotionStyle = prefersReducedMotion
+    ? { opacity: fadeOnly }
+    : { opacity, y, rotateX, rotateY, z: translateZ, scale };
+
+  return (
+    <li
+      ref={rowRef}
+      id={entry.id}
+      className="relative scroll-mt-32 pl-14 md:grid md:grid-cols-2 md:gap-x-14 md:pl-0 lg:gap-x-20"
+    >
+      <SpineNode accent={kind.accent} isActive={isActive} ongoing={ongoing} />
+
+      {/* Card column */}
+      <div
+        className={cn(
+          "perspective-stage md:row-start-1",
+          side === "left" ? "md:col-start-1" : "md:col-start-2",
+        )}
+      >
+        <motion.div style={passStyle} className="preserve-3d will-change-transform">
+          <motion.div
+            ref={cardRef}
+            onPointerMove={handlePointerMove}
+            onPointerLeave={handlePointerLeave}
+            style={{ rotateX: hoverRotateX, rotateY: hoverRotateY }}
+            className="preserve-3d surface-slab group/card relative overflow-hidden rounded-3xl p-6 sm:p-7"
+          >
+            {/* Pointer-tracked specular sheen. */}
+            <motion.div
+              aria-hidden
+              style={{ background: sheen, opacity: sheenOpacity }}
+              className="pointer-events-none absolute inset-0"
+            />
+
+            {/* Accent edge that lights up while the entry is the active one. */}
+            <motion.div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-0 top-0 h-px"
+              style={{ background: `linear-gradient(90deg, transparent, ${kind.accent}, transparent)` }}
+              animate={{ opacity: isActive ? 1 : 0.25 }}
+              transition={{ duration: 0.45, ease: "easeOut" }}
+            />
+
+            <div className="relative flex flex-col gap-5">
+              <header className="flex items-start gap-4">
+                <Monogram org={entry.org} accent={kind.accent} accentSoft={kind.accentSoft} />
+
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-balance text-lg leading-snug font-semibold tracking-tight sm:text-xl">
+                    {entry.title}
+                  </h3>
+                  <p className="mt-1 truncate text-sm text-foreground/75">{entry.org}</p>
+                  {entry.orgDetail ? (
+                    <p className="mt-0.5 text-xs text-muted-foreground">{entry.orgDetail}</p>
+                  ) : null}
+                </div>
+
+                <span
+                  className="label-mono hidden shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1.5 sm:inline-flex"
+                  style={{
+                    color: kind.accent,
+                    backgroundColor: kind.accentSoft,
+                  }}
+                >
+                  <kind.Icon className="size-3" aria-hidden />
+                  {kind.label}
+                </span>
+              </header>
+
+              <div className="label-mono flex flex-wrap items-center gap-x-3 gap-y-2 text-muted-foreground">
+                <span className="text-foreground/80">{formatPeriod(entry)}</span>
+                {entry.kind === "experience" ? (
+                  <>
+                    <Dot />
+                    <span>{formatDuration(entry.start, entry.end)}</span>
+                  </>
+                ) : null}
+                {entry.location ? (
+                  <>
+                    <Dot />
+                    <span>{entry.location}</span>
+                  </>
+                ) : null}
+                {ongoing ? (
+                  <span
+                    className="label-mono inline-flex items-center gap-1.5 rounded-full px-2 py-1"
+                    style={{ color: kind.accent, backgroundColor: kind.accentSoft }}
+                  >
+                    <span
+                      className="size-1.5 animate-pulse rounded-full"
+                      style={{ backgroundColor: kind.accent }}
+                    />
+                    Current
+                  </span>
+                ) : null}
+              </div>
+
+              <p className="text-sm leading-relaxed text-foreground/80">{entry.summary}</p>
+
+              {entry.highlights?.length ? (
+                <ul className="flex flex-col gap-2.5">
+                  {entry.highlights.map((highlight) => (
+                    <li key={highlight} className="flex gap-3 text-sm leading-relaxed text-foreground/70">
+                      <span
+                        aria-hidden
+                        className="mt-[0.4375rem] size-1.5 shrink-0 rotate-45"
+                        style={{ backgroundColor: kind.accent }}
+                      />
+                      {highlight}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+
+              {entry.credentialId ? (
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border border-border/70 bg-white/[0.02] px-4 py-3">
+                  <span className="label-mono text-muted-foreground">Credential</span>
+                  <span className="font-mono text-xs text-foreground/80">{entry.credentialId}</span>
+                  {entry.credentialUrl ? (
+                    <a
+                      href={entry.credentialUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="label-mono ml-auto inline-flex items-center gap-1 rounded-full underline-offset-4 transition-colors hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      style={{ color: kind.accent }}
+                    >
+                      Verify
+                      <ArrowUpRight className="size-3" aria-hidden />
+                    </a>
+                  ) : null}
+                </div>
+              ) : null}
+
+              {entry.skills?.length ? (
+                <ul className="flex flex-wrap gap-2">
+                  {entry.skills.map((skill) => (
+                    <li
+                      key={skill}
+                      className="rounded-full border border-border/70 bg-white/[0.03] px-3 py-1 text-xs text-foreground/70"
+                    >
+                      {skill}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
+          </motion.div>
+        </motion.div>
+      </div>
+
+      {/* Opposite column: an oversized year that acts as a scale marker. */}
+      <div
+        aria-hidden
+        className={cn(
+          "hidden md:row-start-1 md:flex md:items-start md:pt-6",
+          side === "left" ? "md:col-start-2 md:justify-start" : "md:col-start-1 md:justify-end",
+        )}
+      >
+        <motion.span
+          className="font-mono text-6xl leading-none font-semibold tracking-tighter lg:text-7xl"
+          animate={{
+            opacity: isActive ? 0.85 : 0.14,
+            color: isActive ? kind.accent : "oklch(1 0 0)",
+          }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+        >
+          {getYear(entry.start)}
+        </motion.span>
+      </div>
+    </li>
+  );
+}
+
+function SpineNode({
+  accent,
+  isActive,
+  ongoing,
+}: {
+  accent: string;
+  isActive: boolean;
+  ongoing: boolean;
+}) {
+  return (
+    <span
+      aria-hidden
+      className="absolute top-8 left-[1.375rem] z-10 -translate-x-1/2 md:left-1/2"
+    >
+      <span className="relative flex size-4 items-center justify-center">
+        <motion.span
+          className="absolute inset-0 rounded-full"
+          style={{ backgroundColor: accent }}
+          animate={{ opacity: isActive ? 0.28 : 0, scale: isActive ? 2.6 : 1 }}
+          transition={{ duration: 0.55, ease: "easeOut" }}
+        />
+        <motion.span
+          className="relative size-2.5 rounded-full ring-4"
+          style={{ backgroundColor: accent, ["--tw-ring-color" as string]: "var(--background)" }}
+          animate={{ scale: isActive ? 1.25 : 0.72, opacity: isActive ? 1 : 0.5 }}
+          transition={{ duration: 0.45, ease: "easeOut" }}
+        />
+        {ongoing ? (
+          <motion.span
+            className="absolute inset-0 rounded-full border"
+            style={{ borderColor: accent }}
+            animate={{ scale: [1, 2.2], opacity: [0.55, 0] }}
+            transition={{ duration: 2.4, repeat: Infinity, ease: "easeOut" }}
+          />
+        ) : null}
+      </span>
+    </span>
+  );
+}
+
+function Monogram({
+  org,
+  accent,
+  accentSoft,
+}: {
+  org: string;
+  accent: string;
+  accentSoft: string;
+}) {
+  return (
+    <span
+      aria-hidden
+      className="grid size-11 shrink-0 place-items-center rounded-2xl border font-mono text-sm font-semibold tracking-tight"
+      style={{ color: accent, backgroundColor: accentSoft, borderColor: accentSoft }}
+    >
+      {monogram(org)}
+    </span>
+  );
+}
+
+function Dot() {
+  return <span aria-hidden className="size-1 rounded-full bg-muted-foreground/50" />;
+}
