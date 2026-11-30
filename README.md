@@ -6,6 +6,8 @@ tilts through 3D space as it passes the middle of the viewport.
 
 ## Running it locally
 
+Built and verified on Node 22. Then:
+
 ```bash
 npm install
 npm run dev
@@ -71,10 +73,10 @@ and a "Current" chip to the card.
 | Layer | Mechanism |
 | --- | --- |
 | Page scrolling | [Lenis](https://github.com/darkroomengineering/lenis) in `src/components/smooth-scroll.tsx`, using `lerp` so wheel input eases continuously instead of restarting a tween per notch |
-| Card 3D pass | `useScroll` per row, spring-smoothed, mapped to `rotateX` / `rotateY` / `translateZ` / `scale` / `opacity` |
+| Card 3D pass | `useScroll` per row, mapped to `rotateX` / `rotateY` / `translateZ` / `scale` / `opacity` |
 | Spine fill | One `useScroll` over the whole list, revealing a full-height gradient via `clip-path` so the colour ramp keeps a fixed scale |
 | Active entry | `useInView` with a thin band at the viewport's middle, lifted into the sticky scrubber and the spine node glow |
-| Pointer tilt | Independent springs on a nested transform layer, plus a pointer-tracked specular sheen |
+| Pointer tilt | Independent springs on a nested transform layer, plus a sheen sprite translated under the cursor |
 
 Cards alternate sides of the spine on `md` and up, and collapse to a single
 left-aligned column below that. Each card gets its own `perspective` so slabs at
@@ -82,6 +84,30 @@ the edge of a wide viewport are not distorted by a shared vanishing point.
 
 Everything is gated behind `prefers-reduced-motion`: Lenis drops to `lerp: 1`, the
 3D pass becomes a plain fade, and pointer tilt is disabled.
+
+### Performance constraints
+
+Nine cards transforming in 3D on every scroll frame leaves very little headroom,
+so a few things here are deliberate and look like omissions:
+
+- **No `useSpring` on anything scroll-linked.** Lenis already hands over an eased
+  scroll position, so spring-smoothing a value derived from it just adds a second
+  animation loop per card — ten of them — for a lag that is barely perceptible.
+- **No `backdrop-filter`, anywhere.** On a card it has to be recomposited through
+  a 3D transform; on the sticky scrubber it reads back the pixels behind it every
+  scroll frame. The layered gradient in `.surface-slab` reads as glass instead.
+- **Background glows are gradients, not blurred shapes.** `filter: blur(140px)`
+  over a 34rem element is expensive to rasterize and a radial gradient is
+  indistinguishable from it here.
+- **No `will-change: transform` on the cards.** Pinning nine of them to their own
+  composited 3D layer costs more than the re-rasterization it avoids.
+- **Looping animations are CSS, not Motion.** The halo on an ongoing role's node
+  runs forever, and driving it from Motion would keep the main thread busy with
+  the page idle and the node off screen.
+
+Anything scroll-linked should animate `transform` and `opacity` only. The sheen
+is the cautionary tale: it was a `radial-gradient` string rebuilt from the cursor
+position each frame, which repainted the whole card continuously on hover.
 
 ## Layout
 
