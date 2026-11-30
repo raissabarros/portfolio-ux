@@ -105,20 +105,22 @@ function LatestPanel({
 
   return (
     <div className="relative hidden lg:block">
-      <div
-        aria-hidden
-        className="timeline-spine-stub absolute top-3 bottom-3 left-1.5 w-px -translate-x-1/2"
-      />
+      {/*
+        The rail and the dots are both anchored to the left edge of the rows, so
+        their alignment falls out of the layout instead of depending on a tuned
+        negative offset that has to be kept in step with the row padding.
+      */}
+      <div aria-hidden className="timeline-spine-stub absolute top-3 bottom-3 left-[3px] w-px" />
 
-      <ul className="flex flex-col gap-4 pl-10">
+      <ul className="flex flex-col gap-4">
         {items.map((item) => (
-          <li key={item.kicker} className="relative">
+          <li key={item.kicker} className="flex items-start gap-8">
             <span
               aria-hidden
-              className="absolute top-7 -left-[2.125rem] size-2 -translate-x-1/2 rounded-full"
+              className="mt-7 size-[7px] shrink-0 rounded-full"
               style={{ backgroundColor: item.accent, boxShadow: "0 0 0 4px var(--background)" }}
             />
-            <div className="surface-slab flex flex-col gap-2 rounded-2xl p-5">
+            <div className="surface-slab flex flex-1 flex-col gap-2 rounded-2xl p-5">
               <span className="label-mono" style={{ color: item.accent }}>
                 {item.kicker}
               </span>
