@@ -1,8 +1,16 @@
-# Portfolio — Interactive Career Timeline
+# Portfolio — Raissa Barros
 
-A scroll-driven timeline component for a portfolio site. Professional experience and
-certifications share a single vertical spine, and each entry is a glass slab that
-tilts through 3D space as it passes the middle of the viewport.
+A multi-page portfolio site. Three routes share one Next.js app, so the fonts,
+colour tokens, backdrop and smooth-scroll provider only exist once:
+
+| Route | What it is |
+| --- | --- |
+| `/` | Home — hero, stats, and links into the other two pages |
+| `/timeline` | Scroll-driven career timeline (roles + certifications on one spine) |
+| `/cases` | Placeholder for the 3D cases component, waiting to be moved in |
+
+Each page is still viewable on its own URL while you build it — that is the
+reason for routes rather than three separate apps.
 
 ## Running it locally
 
@@ -117,18 +125,23 @@ been removed, but the trap is easy to walk back into with any background,
 ```
 src/
   app/
-    layout.tsx                 fonts, smooth-scroll and tooltip providers
-    page.tsx                   hero, timeline, footer, background ambience
+    layout.tsx                 fonts, Lenis, nav, footer, ambience — shared by every page
+    page.tsx                   /
+    timeline/page.tsx          /timeline
+    cases/page.tsx             /cases (placeholder)
     globals.css                dark-only tokens, accent ramp, slab + grid utilities
   components/
-    smooth-scroll.tsx          Lenis provider
+    ambience.tsx               fixed backdrop (shared)
+    site-nav.tsx               sticky top nav (shared)
+    site-footer.tsx            footer (shared)
+    smooth-scroll.tsx          one Lenis provider for the whole site
     timeline/
       interactive-timeline.tsx spine, sticky scrubber, filtering, empty state
       timeline-card.tsx        one entry: scroll-linked 3D pass + pointer tilt
       timeline-filters.tsx     Everything / Experience / Certifications tabs
     ui/                        shadcn/ui primitives
   data/
-    timeline.ts                ← the only file you need to edit
+    timeline.ts                ← the only file you need to edit for timeline content
   lib/
     timeline.ts                sorting, date formatting, durations, monograms
 ```
