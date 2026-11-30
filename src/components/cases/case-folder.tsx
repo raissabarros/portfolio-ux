@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, FolderOpen } from "lucide-react";
+import { ArrowUpRight, ChevronDown, FolderOpen } from "lucide-react";
 import { motion, type Transition } from "motion/react";
 
 import { Badge } from "@/components/ui/badge";
@@ -82,6 +82,7 @@ export function CaseFolder({
         className={cn(
           "folder-surface folder-panel absolute inset-x-0 overflow-hidden rounded-[22px]",
           !isActive && "cursor-pointer",
+          isActive && "cursor-default",
         )}
         data-active={isActive}
         style={{ top: layout.tabHeight }}
@@ -97,11 +98,17 @@ export function CaseFolder({
         <div className="relative" style={{ height: layout.contentHeight }}>
           <button
             type="button"
-            onClick={onSelect}
+            onClick={(event) => {
+              event.stopPropagation();
+              onSelect();
+            }}
             onFocus={onFocus}
             aria-expanded={isActive}
             aria-controls={`case-panel-${caseStudy.id}`}
-            className="group/head flex w-full items-center gap-4 px-6 py-4 text-left outline-none sm:px-8 sm:py-5"
+            aria-label={
+              isActive ? `Fechar pasta ${caseStudy.tabLabel}` : `Abrir pasta ${caseStudy.tabLabel}`
+            }
+            className="group/head flex w-full cursor-pointer items-center gap-4 px-6 py-4 text-left outline-none sm:px-8 sm:py-5"
           >
             <motion.span
               className="grid size-9 shrink-0 place-items-center rounded-full"
@@ -141,11 +148,11 @@ export function CaseFolder({
               initial={false}
               animate={{
                 opacity: isActive ? 1 : isHovered ? 0.85 : 0.35,
-                rotate: isActive ? 0 : -35,
+                rotate: isActive ? 180 : 0,
               }}
-              transition={layoutTransition}
+              transition={panelTransition}
             >
-              <ArrowUpRight className="size-4 text-white/80" />
+              <ChevronDown className="size-4 text-white/80" />
             </motion.span>
           </button>
 

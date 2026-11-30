@@ -97,6 +97,9 @@ type CaseFolderStackProps = {
   defaultIndex?: number;
 };
 
+/** `-1` = nenhuma pasta aberta. */
+const NONE_OPEN = -1;
+
 export function CaseFolderStack({ cases, defaultIndex = 0 }: CaseFolderStackProps) {
   const [activeIndex, setActiveIndex] = useState(defaultIndex);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
@@ -179,28 +182,33 @@ export function CaseFolderStack({ cases, defaultIndex = 0 }: CaseFolderStackProp
     return Math.round(nextTabTop - (active + 1) * geometry.stride);
   };
 
-  const openShift = shiftBelow(activeIndex);
+  const openShift = activeIndex >= 0 ? shiftBelow(activeIndex) : 0;
 
   // A altura do palco é o pior caso entre todas as pastas abertas, para que
   // trocar de pasta não empurre o resto da página para cima e para baixo.
   const lastIndex = cases.length - 1;
   const stageHeight =
-    Math.max(
-      0,
-      ...cases.map((_, active) => {
-        const y = lastIndex * geometry.stride + (lastIndex > active ? shiftBelow(active) : 0);
-        const panel = lastIndex === active ? geometry.openPanel : closedPanel;
-        return project(y + geometry.tabHeight + panel, depthOf(lastIndex, active));
-      }),
-    ) + 8;
+    activeIndex >= 0
+      ? Math.max(
+          0,
+          ...cases.map((_, active) => {
+            const y = lastIndex * geometry.stride + (lastIndex > active ? shiftBelow(active) : 0);
+            const panel = lastIndex === active ? geometry.openPanel : closedPanel;
+            return project(y + geometry.tabHeight + panel, depthOf(lastIndex, active));
+          }),
+        ) + 8
+      : project(
+          lastIndex * geometry.stride + geometry.tabHeight + closedPanel,
+          depthOf(lastIndex, NONE_OPEN),
+        ) + 8;
 
   const layoutFor = (index: number): FolderLayout => {
-    const isActive = index === activeIndex;
+    const isActive = activeIndex >= 0 && index === activeIndex;
     const isHovered = hoveredIndex === index && !isActive;
-    const distance = Math.abs(index - activeIndex);
+    const distance = activeIndex < 0 ? index : Math.abs(index - activeIndex);
 
     let y = index * geometry.stride;
-    if (index > activeIndex) y += openShift;
+    if (activeIndex >= 0 && index > activeIndex) y += openShift;
 
     return {
       y,
@@ -272,7 +280,9 @@ export function CaseFolderStack({ cases, defaultIndex = 0 }: CaseFolderStackProp
                         delay: isActive ? 0.14 : 0,
                       }
                 }
-                onSelect={() => setActiveIndex(index)}
+                onSelect={() =>
+                  setActiveIndex((current) => (current === index ? NONE_OPEN : index))
+                }
                 onPointerEnter={() => setHoveredIndex(index)}
                 onPointerLeave={() =>
                   setHoveredIndex((current) => (current === index ? null : current))
