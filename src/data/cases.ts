@@ -31,25 +31,30 @@ export type CaseStudy = {
 
 export const caseStudies: CaseStudy[] = [
   {
-    id: "aurora",
-    tabLabel: "aurora-rebrand",
-    folderName: "01_aurora-rebrand",
-    title: "Uma torrefação artesanal que virou marca de prateleira",
-    client: "Aurora Coffee Roasters",
-    year: "2026",
-    role: "Identidade visual & embalagem",
+    id: "gestao-documental",
+    tabLabel: "gestao-docs",
+    folderName: "01_gestao-documental",
+    title: "Gestão documental: do Teams e da planilha para um fluxo que todos enxergam",
+    client: "Instituição financeira",
+    year: "2025",
+    role: "Product Designer",
     summary:
-      "A Aurora vendia café excelente em sacos genéricos com etiqueta adesiva. Reconstruímos a marca a partir do processo de torra: uma paleta que acompanha o ponto do grão, tipografia com desenho próprio e um sistema de embalagem que o próprio time consegue montar no galpão, sem gráfica terceirizada.",
-    services: ["Estratégia de marca", "Identidade visual", "Embalagem", "Direção de arte"],
-    metrics: [
-      { label: "Giro em varejo", value: "+38%" },
-      { label: "Custo de embalagem", value: "-21%" },
-      { label: "SKUs redesenhados", value: "14" },
+      "Contexto — Demandas internas de gestão documental chegavam de forma informal pelo Teams; prazos, aprovações e status viviam em planilhas Excel e o solicitante não entendia onde a demanda estava nem quem decidia. Ação — Conduzi o discovery, mapeei o fluxo real em etapas, status e caminhos alternativos, detalhei requisitos e comportamentos e prototipei a solução com perfis distintos de solicitante e de quem acolhe ou desenvolve. Cerca de quinze pessoas participaram de testes de usabilidade em rodadas sucessivas, iterando até a jornada de criar, acompanhar e homologar ficar transparente. Resultado — A operação ganhou formalidade, base de dados consolidada, segurança da informação, prazos explícitos, menor tempo até a conclusão e registro formal de homologação e aprovação dentro do sistema.",
+    services: [
+      "Discovery & mapeamento de fluxo",
+      "Protótipo multiperfil",
+      "Testes de usabilidade",
+      "Requisitos & handoff",
     ],
-    accent: "oklch(0.74 0.16 62)",
+    metrics: [
+      { label: "Participantes em testes", value: "~15" },
+      { label: "Perfis mapeados", value: "2" },
+      { label: "Homologação", value: "No sistema" },
+    ],
+    accent: "oklch(0.72 0.12 168)",
     artwork:
-      "radial-gradient(120% 120% at 18% 12%, oklch(0.82 0.14 72) 0%, transparent 58%), radial-gradient(90% 90% at 88% 78%, oklch(0.52 0.15 32) 0%, transparent 62%), linear-gradient(145deg, oklch(0.36 0.06 48), oklch(0.2 0.03 40))",
-    href: "#case-aurora",
+      "radial-gradient(120% 120% at 20% 10%, oklch(0.78 0.11 182) 0%, transparent 58%), radial-gradient(95% 95% at 85% 75%, oklch(0.48 0.14 248) 0%, transparent 62%), linear-gradient(145deg, oklch(0.30 0.06 200), oklch(0.17 0.04 258))",
+    href: "#case-gestao-documental",
   },
   {
     id: "nuvem",
