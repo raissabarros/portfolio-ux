@@ -1,6 +1,6 @@
-import { ArrowDown, Info } from "lucide-react";
+import { ArrowUpRight, Info } from "lucide-react";
+import Link from "next/link";
 
-import { InteractiveTimeline } from "@/components/timeline/interactive-timeline";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import type { TimelineEntry } from "@/data/timeline";
 import {
@@ -21,10 +21,8 @@ export default function Home() {
   const latestCertification = getTimelineEntries("certification")[0];
 
   return (
-    <main className="relative isolate overflow-x-clip">
-      <Ambience />
-
-      <section className="mx-auto flex min-h-[88svh] w-full max-w-6xl items-center px-4 py-24 sm:px-8">
+    <>
+      <section className="mx-auto flex min-h-[80svh] w-full max-w-6xl items-center px-4 py-20 sm:px-8">
         <div className="grid w-full gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div className="flex flex-col gap-7">
             <div className="flex flex-wrap items-center gap-3">
@@ -53,39 +51,64 @@ export default function Home() {
                 </div>
               ))}
             </dl>
-
-            <a
-              href="#timeline"
-              className="label-mono mt-6 inline-flex w-fit items-center gap-2.5 rounded-full border border-border px-5 py-3 text-foreground/80 transition-colors hover:border-white/25 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
-            >
-              Start scrolling
-              <ArrowDown className="size-3.5" aria-hidden />
-            </a>
           </div>
 
           <LatestPanel role={latestRole} certification={latestCertification} />
         </div>
       </section>
 
-      <InteractiveTimeline />
-
-      <footer className="mx-auto w-full max-w-6xl px-5 pb-20 sm:px-8">
-        <div className="flex flex-col gap-2 border-t border-border pt-8 text-sm text-muted-foreground">
-          <p>
-            Built with Next.js, Tailwind CSS, Motion and Lenis. Everything on the
-            timeline comes from a single file.
-          </p>
-          <p className="font-mono text-xs">src/data/timeline.ts</p>
+      <section className="mx-auto w-full max-w-6xl px-4 pb-28 sm:px-8">
+        <h2 className="label-mono text-muted-foreground">Two ways in</h2>
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <SectionLink
+            href="/timeline"
+            kicker="Career timeline"
+            title="Every role and every certification, in the order it happened"
+            description="Roles and credentials on one spine, so you can see when each qualification landed against the work it came out of."
+          />
+          <SectionLink
+            href="/cases"
+            kicker="Selected cases"
+            title="The projects, taken apart"
+            description="A closer look at individual projects: the problem, the decisions behind the design, and what shipped."
+          />
         </div>
-      </footer>
-    </main>
+      </section>
+    </>
+  );
+}
+
+function SectionLink({
+  href,
+  kicker,
+  title,
+  description,
+}: {
+  href: string;
+  kicker: string;
+  title: string;
+  description: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className="surface-slab group relative flex flex-col gap-3 rounded-3xl p-6 transition-colors hover:border-white/20 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none sm:p-7"
+    >
+      <span className="label-mono text-gradient-accent">{kicker}</span>
+      <p className="text-xl leading-snug font-semibold tracking-tight text-balance">{title}</p>
+      <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
+      <span className="label-mono mt-2 inline-flex items-center gap-2 text-foreground/70 transition-colors group-hover:text-foreground">
+        Open
+        <ArrowUpRight className="size-3.5" aria-hidden />
+      </span>
+    </Link>
   );
 }
 
 /**
  * Fills the hero's second column with the two entries a visitor looks for first,
  * on a short stub of spine that previews the timeline's visual language.
- * Hidden below `lg`, where the column would only push the timeline further down.
+ * Hidden below `lg`, where the column would only push the page further down.
  */
 function LatestPanel({
   role,
@@ -147,23 +170,5 @@ function SampleDataNotice() {
         src/data/timeline.ts with your own — nothing else needs editing.
       </TooltipContent>
     </Tooltip>
-  );
-}
-
-/**
- * Fixed backdrop: two accent glows over a faint blueprint grid, faded out toward
- * the bottom so the grid never competes with the cards it sits behind.
- *
- * Every layer here is a static gradient. The glows were previously large circles
- * under `filter: blur(140px)`, which has to be re-rasterized whenever the layer
- * is invalidated and was the single most expensive paint on the page.
- */
-function Ambience() {
-  return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-      <div className="ambience-glows absolute inset-0" />
-      <div className="absolute inset-0 bg-blueprint [mask-image:radial-gradient(120%_80%_at_50%_0%,black,transparent_75%)] opacity-60" />
-      <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-background to-transparent" />
-    </div>
   );
 }

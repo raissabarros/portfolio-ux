@@ -57,8 +57,10 @@ export function InteractiveTimeline() {
       // Only pull the reader back when the section header has already scrolled
       // off — otherwise they are at the top already and a jump would be noise.
       const section = sectionRef.current;
-      if (section && section.getBoundingClientRect().top < 0) {
-        lenis?.scrollTo(section, { offset: -16 });
+      // Offset clears the sticky site nav, which would otherwise cover the
+      // section header we are scrolling back to.
+      if (section && section.getBoundingClientRect().top < 72) {
+        lenis?.scrollTo(section, { offset: -80 });
       }
     },
     [lenis],
@@ -73,7 +75,7 @@ export function InteractiveTimeline() {
     <section
       ref={sectionRef}
       id="timeline"
-      className="relative mx-auto w-full max-w-6xl scroll-mt-4 px-4 py-24 sm:px-8 sm:py-32"
+      className="relative mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-24 sm:px-8 sm:py-32"
     >
       <header className="flex flex-col gap-8">
         <div className="flex flex-col gap-4">
@@ -179,7 +181,7 @@ function Scrubber({ progress, position, total, year, label }: ScrubberProps) {
   const pad = (value: number) => String(value).padStart(2, "0");
 
   return (
-    <div className="pointer-events-none sticky top-4 z-30 mt-10 flex justify-center">
+    <div className="pointer-events-none sticky top-[4.5rem] z-30 mt-10 flex justify-center">
       <div className="surface-slab pointer-events-auto flex w-full max-w-md items-center gap-4 rounded-2xl px-4 py-3">
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="flex items-baseline gap-2.5">
