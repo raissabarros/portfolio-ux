@@ -1,98 +1,138 @@
 /**
- * Selected case studies for /cases.
+ * Selected case studies for the 3D folder stack on /cases.
  *
- * ⚠️ PLACEHOLDER CONTENT — replace with the real projects. The 3D cases
- * component that was built outside this repository can replace the gallery
- * presentation later; this data shape is what both the current gallery and a
- * drop-in 3D component should consume.
- *
- * Entries may be listed in any order; the page sorts featured first, then by
- * `year` descending.
+ * ⚠️ PLACEHOLDER CONTENT — replace with the real projects. Accents and artwork
+ * gradients are per-case and do not change the site-wide colour tokens.
  */
 
-export type CaseStatus = "shipped" | "in-progress" | "concept";
+export type CaseMetric = {
+  label: string;
+  value: string;
+};
 
-export interface CaseStudy {
-  /** Stable key. Also used as the deep-link anchor. */
+export type CaseStudy = {
   id: string;
+  /** Rótulo curto exibido na aba da pasta. */
+  tabLabel: string;
+  folderName: string;
   title: string;
-  /** One-line client / product name. */
   client: string;
-  year: number;
-  status: CaseStatus;
-  /** One sentence that names the problem. */
-  problem: string;
-  /** One or two sentences on what shipped. */
-  outcome: string;
-  /** Role on the project. */
+  year: string;
   role: string;
-  /** Accent drawn from the site palette: 1 = violet, 2 = blue, 3 = teal. */
-  accent: 1 | 2 | 3;
-  /** Tools and skills, rendered as chips. */
-  skills?: string[];
-  /** Optional external URL (live product, case write-up, Figma). */
-  href?: string;
-  /** Pin to the top of the gallery. */
-  featured?: boolean;
-}
+  summary: string;
+  services: string[];
+  metrics: CaseMetric[];
+  /** Cor de destaque da pasta, em oklch. */
+  accent: string;
+  /** Gradiente da miniatura abstrata do case. */
+  artwork: string;
+  href: string;
+};
 
 export const caseStudies: CaseStudy[] = [
   {
-    id: "northbeam-design-system",
-    title: "Northbeam Design System",
-    client: "Northbeam Studio",
-    year: 2025,
-    status: "shipped",
-    featured: true,
-    accent: 1,
-    role: "Lead product engineer",
-    problem:
-      "Four product teams were shipping incompatible UI, so every new engagement started by rebuilding the same buttons.",
-    outcome:
-      "A shared component library and token set that every new client site now ships on, cutting time-to-first-screen by roughly half.",
-    skills: ["Design Systems", "React", "TypeScript", "Figma"],
+    id: "aurora",
+    tabLabel: "aurora-rebrand",
+    folderName: "01_aurora-rebrand",
+    title: "Uma torrefação artesanal que virou marca de prateleira",
+    client: "Aurora Coffee Roasters",
+    year: "2026",
+    role: "Identidade visual & embalagem",
+    summary:
+      "A Aurora vendia café excelente em sacos genéricos com etiqueta adesiva. Reconstruímos a marca a partir do processo de torra: uma paleta que acompanha o ponto do grão, tipografia com desenho próprio e um sistema de embalagem que o próprio time consegue montar no galpão, sem gráfica terceirizada.",
+    services: ["Estratégia de marca", "Identidade visual", "Embalagem", "Direção de arte"],
+    metrics: [
+      { label: "Giro em varejo", value: "+38%" },
+      { label: "Custo de embalagem", value: "-21%" },
+      { label: "SKUs redesenhados", value: "14" },
+    ],
+    accent: "oklch(0.74 0.16 62)",
+    artwork:
+      "radial-gradient(120% 120% at 18% 12%, oklch(0.82 0.14 72) 0%, transparent 58%), radial-gradient(90% 90% at 88% 78%, oklch(0.52 0.15 32) 0%, transparent 62%), linear-gradient(145deg, oklch(0.36 0.06 48), oklch(0.2 0.03 40))",
+    href: "#case-aurora",
   },
   {
-    id: "cobalt-dashboard",
-    title: "Streaming analytics dashboard",
-    client: "Cobalt Labs",
-    year: 2023,
-    status: "shipped",
-    featured: true,
-    accent: 2,
-    role: "Senior front-end engineer",
-    problem:
-      "The customer-facing dashboard stalled under real data volumes and could not keep a 60fps chart open.",
-    outcome:
-      "A virtualised, streaming interface that holds 250k points without dropping frames, and an accessibility pass to WCAG 2.1 AA.",
-    skills: ["React", "D3", "Canvas", "GraphQL"],
+    id: "nuvem",
+    tabLabel: "nuvem-contabil",
+    folderName: "02_nuvem-contabil",
+    title: "Um ERP contábil que parou de assustar quem abre a planilha",
+    client: "Nuvem Contábil",
+    year: "2025",
+    role: "Product design & design system",
+    summary:
+      "Sete anos de features empilhadas tinham virado 41 variações de botão e quatro jeitos de fechar um modal. Mapeamos os fluxos que realmente pagam a conta, reescrevemos a hierarquia da tela de conciliação e entregamos um design system em Figma espelhado nos componentes React do time.",
+    services: ["Pesquisa com usuários", "Arquitetura de informação", "Design system", "Handoff com o time de front"],
+    metrics: [
+      { label: "Tempo de conciliação", value: "-47%" },
+      { label: "Tickets de suporte", value: "-33%" },
+      { label: "Componentes no sistema", value: "86" },
+    ],
+    accent: "oklch(0.72 0.15 232)",
+    artwork:
+      "radial-gradient(110% 110% at 82% 18%, oklch(0.78 0.14 220) 0%, transparent 60%), radial-gradient(100% 100% at 12% 88%, oklch(0.5 0.16 268) 0%, transparent 62%), linear-gradient(145deg, oklch(0.32 0.07 248), oklch(0.18 0.04 252))",
+    href: "#case-nuvem",
   },
   {
-    id: "studio-marketing-rebuild",
-    title: "Studio marketing rebuild",
-    client: "Northbeam Studio",
-    year: 2024,
-    status: "shipped",
-    accent: 3,
-    role: "Product engineer",
-    problem:
-      "Eleven client marketing sites shared almost no rendering code, so a performance fix had to be reapplied eleven times.",
-    outcome:
-      "A shared rendering pipeline that brought median page load from 4.1s to 1.3s across the portfolio.",
-    skills: ["Next.js", "Vercel", "WebGL"],
+    id: "mirai",
+    tabLabel: "campanha-mirai",
+    folderName: "03_campanha-mirai",
+    title: "Uma campanha de verão feita para ser cortada em 40 formatos",
+    client: "Mirai Swimwear",
+    year: "2025",
+    role: "Direção de arte & motion",
+    summary:
+      "O briefing pedia uma campanha; o calendário pedia peça nova a cada dois dias. Desenhamos um sistema de composição em grade com máscaras reaproveitáveis, gravamos um único dia de estúdio e montamos um kit de motion no After Effects que a equipe interna usou até o fim da temporada.",
+    services: ["Conceito de campanha", "Direção de arte", "Motion design", "Kit de social"],
+    metrics: [
+      { label: "Peças entregues", value: "112" },
+      { label: "Engajamento no lançamento", value: "+64%" },
+      { label: "Dias de estúdio", value: "1" },
+    ],
+    accent: "oklch(0.74 0.17 348)",
+    artwork:
+      "radial-gradient(120% 120% at 24% 82%, oklch(0.8 0.16 344) 0%, transparent 58%), radial-gradient(95% 95% at 78% 16%, oklch(0.62 0.17 22) 0%, transparent 60%), linear-gradient(145deg, oklch(0.34 0.09 340), oklch(0.19 0.05 338))",
+    href: "#case-mirai",
   },
   {
-    id: "portfolio-3d-cases",
-    title: "3D cases component",
-    client: "This portfolio",
-    year: 2026,
-    status: "in-progress",
-    accent: 1,
-    role: "Designer & engineer",
-    problem:
-      "The selected-work page needed the same presence as the career timeline without becoming a second, heavier app.",
-    outcome:
-      "Being moved into this repository as /cases — the page already inherits the site tokens, typography and smooth scroll.",
-    skills: ["Motion", "CSS 3D", "Next.js"],
+    id: "trilha",
+    tabLabel: "trilha-livre",
+    folderName: "04_trilha-livre-app",
+    title: "Um app de trilha que funciona onde não existe sinal",
+    client: "Trilha Livre",
+    year: "2024",
+    role: "UX/UI mobile",
+    summary:
+      "Quem usa o app está de luva, no sol, com 8% de bateria e sem rede. Redesenhamos a navegação para alvos grandes e alto contraste, tiramos o mapa da dependência de conexão e transformamos o registro de percurso em uma única ação que sobrevive ao app fechar no meio do caminho.",
+    services: ["Pesquisa de campo", "UX mobile", "Design de interface", "Protótipo testável"],
+    metrics: [
+      { label: "Trilhas concluídas", value: "+52%" },
+      { label: "Avaliação na loja", value: "4,8" },
+      { label: "Consumo de bateria", value: "-29%" },
+    ],
+    accent: "oklch(0.75 0.15 152)",
+    artwork:
+      "radial-gradient(110% 110% at 16% 22%, oklch(0.82 0.15 150) 0%, transparent 58%), radial-gradient(100% 100% at 86% 84%, oklch(0.5 0.13 186) 0%, transparent 62%), linear-gradient(145deg, oklch(0.31 0.07 160), oklch(0.17 0.04 164))",
+    href: "#case-trilha",
+  },
+  {
+    id: "casa-bonita",
+    tabLabel: "casa-bonita",
+    folderName: "05_casa-bonita-store",
+    title: "Uma loja de móveis que passou a vender pelo ambiente inteiro",
+    client: "Casa Bonita",
+    year: "2024",
+    role: "E-commerce & CRO",
+    summary:
+      "O catálogo tratava cada peça como item solto, e o carrinho médio mostrava isso. Reorganizamos a navegação por ambiente, criamos páginas de coleção que funcionam como referência de decoração e reduzimos o checkout para duas telas com frete calculado antes do cadastro.",
+    services: ["Arquitetura de e-commerce", "UI de produto", "Otimização de checkout", "Testes A/B"],
+    metrics: [
+      { label: "Ticket médio", value: "+27%" },
+      { label: "Conversão no checkout", value: "+19%" },
+      { label: "Abandono de carrinho", value: "-24%" },
+    ],
+    accent: "oklch(0.76 0.13 108)",
+    artwork:
+      "radial-gradient(115% 115% at 80% 24%, oklch(0.84 0.13 104) 0%, transparent 58%), radial-gradient(100% 100% at 14% 82%, oklch(0.55 0.12 76) 0%, transparent 62%), linear-gradient(145deg, oklch(0.33 0.06 96), oklch(0.18 0.03 92))",
+    href: "#case-casa-bonita",
   },
 ];

@@ -7,7 +7,7 @@ colour tokens, backdrop and smooth-scroll provider only exist once:
 | --- | --- |
 | `/` | Home — hero, stats, and links into the other two pages |
 | `/timeline` | Scroll-driven career timeline (roles + certifications on one spine) |
-| `/cases` | Selected case studies (gallery in the timeline’s visual language; drop-in point for the 3D component) |
+| `/cases` | 3D folder-stack of selected case studies (same dark violet stage as the timeline) |
 
 Each page is still viewable on its own URL while you build it — that is the
 reason for routes rather than three separate apps.
@@ -44,9 +44,8 @@ Three data files, all placeholders until you fill them in:
 | `src/data/timeline.ts` | Roles and certifications on `/timeline` |
 | `src/data/cases.ts` | Case studies on `/cases` |
 
-Nothing else needs to change for a content-only update. The 3D cases component
-(built outside this repo) swaps in by replacing `CasesGallery` in
-`src/app/cases/page.tsx`; the data shape in `cases.ts` is already shared.
+Nothing else needs to change for a content-only update. The 3D folder stack on
+`/cases` reads `src/data/cases.ts` directly.
 
 Each entry looks like this:
 
@@ -139,15 +138,15 @@ src/
     site-footer.tsx            footer (shared)
     smooth-scroll.tsx          one Lenis provider for the whole site
     timeline/                  scroll-driven 3D career timeline
-    cases/cases-gallery.tsx    gallery until the 3D cases component is moved in
+    cases/                     3D folder stack (case-folder, stack, section)
     ui/                        shadcn/ui primitives
   data/
     site.ts                    identity + links
     timeline.ts                roles + certifications
-    cases.ts                   case studies
+    cases.ts                   case studies for the folder stack
   lib/
     timeline.ts                sorting, date formatting, durations, monograms
-    cases.ts                   case sorting + accent helpers
+    cases.ts                   re-exports + countCases()
 ```
 
 ## Stack
