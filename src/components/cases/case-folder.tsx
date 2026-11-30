@@ -34,6 +34,7 @@ type CaseFolderProps = {
   contentTransition: Transition;
   onSelect: () => void;
   onPointerEnter: () => void;
+  onPointerLeave: () => void;
   onFocus: () => void;
 };
 
@@ -48,6 +49,7 @@ export function CaseFolder({
   contentTransition,
   onSelect,
   onPointerEnter,
+  onPointerLeave,
   onFocus,
 }: CaseFolderProps) {
   const position = `${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
@@ -86,6 +88,7 @@ export function CaseFolder({
         animate={{ height: layout.panelHeight }}
         transition={transition}
         onPointerEnter={onPointerEnter}
+        onPointerLeave={onPointerLeave}
         // A faixa inteira da pasta fechada abre o case, não só o cabeçalho:
         // mirar uma linha de 70px em 3D é frustrante.
         onClick={isActive ? undefined : onSelect}
@@ -229,6 +232,7 @@ export function CaseFolder({
         aria-hidden
         onClick={onSelect}
         onPointerEnter={onPointerEnter}
+        onPointerLeave={onPointerLeave}
         className="folder-surface folder-tab absolute top-0 cursor-pointer rounded-t-[13px]"
         style={{
           left: layout.tabLeft,

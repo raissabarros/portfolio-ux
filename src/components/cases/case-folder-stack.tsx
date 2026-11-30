@@ -233,10 +233,14 @@ export function CaseFolderStack({ cases, defaultIndex = 0 }: CaseFolderStackProp
 
   return (
     <div className="relative">
+      {/* Plano estático: sem gradiente nem listener que siga o cursor. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -inset-x-6 -inset-y-10 -z-10 rounded-[2rem] bg-background sm:-inset-x-10"
+      />
       <div
         aria-label="Cases selecionados"
         onKeyDown={handleKeyDown}
-        onPointerLeave={() => setHoveredIndex(null)}
         className="[perspective-origin:50%_320px]"
         // A origem da perspectiva é fixa em px para não depender da altura do
         // palco, que muda conforme a pasta aberta.
@@ -270,6 +274,9 @@ export function CaseFolderStack({ cases, defaultIndex = 0 }: CaseFolderStackProp
                 }
                 onSelect={() => setActiveIndex(index)}
                 onPointerEnter={() => setHoveredIndex(index)}
+                onPointerLeave={() =>
+                  setHoveredIndex((current) => (current === index ? null : current))
+                }
                 onFocus={() => {
                   setHoveredIndex(index);
                   setActiveIndex(index);

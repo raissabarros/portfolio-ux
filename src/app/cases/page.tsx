@@ -48,7 +48,10 @@ export default function CasesPage() {
         </p>
       </header>
 
-      <div aria-labelledby="cases-stack" className="mt-16 sm:mt-20">
+      <div
+        aria-labelledby="cases-stack"
+        className="relative isolate mt-16 sm:mt-20"
+      >
         <h2 id="cases-stack" className="sr-only">
           Pilha de pastas com os cases
         </h2>
