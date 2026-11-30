@@ -61,8 +61,6 @@ const PERSPECTIVE_ORIGIN_Y = 320;
 
 /** Respiro entre o fim da pasta aberta e a aba da pasta seguinte. */
 const TAB_CLEARANCE = 8;
-/** Quanto a pilha abaixo da pasta sob o cursor desce, revelando mais dela. */
-const HOVER_REVEAL = 36;
 /** Quanto a pasta sob o cursor escorrega para o lado, como puxada da gaveta. */
 const HOVER_SLIDE = 10;
 
@@ -141,11 +139,20 @@ export function CaseFolderStack({ cases, defaultIndex = 0 }: CaseFolderStackProp
     [cases.length],
   );
 
-  const transition = useMemo<Transition>(
+  /** Abertura da pasta: easing longo. Hover (Z/x) não usa isso — evita clarão com delay. */
+  const panelTransition = useMemo<Transition>(
     () =>
       prefersReducedMotion
         ? { duration: 0.16, ease: "linear" }
         : { duration: 0.82, ease: SOFT_EASE },
+    [prefersReducedMotion],
+  );
+
+  const layoutTransition = useMemo<Transition>(
+    () =>
+      prefersReducedMotion
+        ? { duration: 0.16, ease: "linear" }
+        : { duration: 0.34, ease: SOFT_EASE },
     [prefersReducedMotion],
   );
 
@@ -185,9 +192,7 @@ export function CaseFolderStack({ cases, defaultIndex = 0 }: CaseFolderStackProp
         const panel = lastIndex === active ? geometry.openPanel : closedPanel;
         return project(y + geometry.tabHeight + panel, depthOf(lastIndex, active));
       }),
-    ) +
-    HOVER_REVEAL +
-    8;
+    ) + 8;
 
   const layoutFor = (index: number): FolderLayout => {
     const isActive = index === activeIndex;
@@ -196,12 +201,6 @@ export function CaseFolderStack({ cases, defaultIndex = 0 }: CaseFolderStackProp
 
     let y = index * geometry.stride;
     if (index > activeIndex) y += openShift;
-    // O respiro abaixo da pasta sob o cursor é o que mais comunica o destaque,
-    // já que o lift em Z é pequeno. Passar o mouse na pasta já aberta não move
-    // nada: ela não tem mais o que revelar.
-    const revealing =
-      hoveredIndex !== null && hoveredIndex !== activeIndex && !prefersReducedMotion;
-    if (revealing && index > hoveredIndex!) y += HOVER_REVEAL;
 
     return {
       y,
@@ -209,7 +208,7 @@ export function CaseFolderStack({ cases, defaultIndex = 0 }: CaseFolderStackProp
       z: depthOf(index, activeIndex) + (isHovered && !prefersReducedMotion ? HOVER_LIFT : 0),
       rotateX: isActive ? 0 : isHovered ? 0.8 : 2.2,
       scale: isActive ? 1 : 1 - clamp(distance, 0, 4) * 0.004,
-      opacity: isActive ? 1 : isHovered ? 1 : 0.92,
+      opacity: 1,
       panelHeight: isActive ? geometry.openPanel : closedPanel,
       tabHeight: geometry.tabHeight,
       tabLeft: 18 + (index % geometry.tabColumns) * geometry.tabStride,
@@ -236,7 +235,7 @@ export function CaseFolderStack({ cases, defaultIndex = 0 }: CaseFolderStackProp
       {/* Plano estático: sem gradiente nem listener que siga o cursor. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -inset-x-6 -inset-y-10 -z-10 rounded-[2rem] bg-background sm:-inset-x-10"
+        className="pointer-events-none absolute -inset-x-6 -inset-y-10 -z-10 rounded-[2rem] border border-white/[0.04] bg-background shadow-none sm:-inset-x-10"
       />
       <div
         aria-label="Cases selecionados"
@@ -262,7 +261,8 @@ export function CaseFolderStack({ cases, defaultIndex = 0 }: CaseFolderStackProp
                 isActive={isActive}
                 isHovered={hoveredIndex === index}
                 layout={layoutFor(index)}
-                transition={transition}
+                layoutTransition={layoutTransition}
+                panelTransition={panelTransition}
                 contentTransition={
                   prefersReducedMotion
                     ? { duration: 0.14, ease: "linear" }

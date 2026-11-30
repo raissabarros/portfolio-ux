@@ -30,7 +30,8 @@ type CaseFolderProps = {
   isActive: boolean;
   isHovered: boolean;
   layout: FolderLayout;
-  transition: Transition;
+  layoutTransition: Transition;
+  panelTransition: Transition;
   contentTransition: Transition;
   onSelect: () => void;
   onPointerEnter: () => void;
@@ -45,7 +46,8 @@ export function CaseFolder({
   isActive,
   isHovered,
   layout,
-  transition,
+  layoutTransition,
+  panelTransition,
   contentTransition,
   onSelect,
   onPointerEnter,
@@ -73,7 +75,7 @@ export function CaseFolder({
         scale: layout.scale,
         opacity: layout.opacity,
       }}
-      transition={transition}
+      transition={layoutTransition}
     >
       {/* Corpo da pasta: colapsa para uma faixa e expande ao ficar ativo. */}
       <motion.div
@@ -82,11 +84,10 @@ export function CaseFolder({
           !isActive && "cursor-pointer",
         )}
         data-active={isActive}
-        data-hovered={isHovered && !isActive}
         style={{ top: layout.tabHeight }}
         initial={false}
         animate={{ height: layout.panelHeight }}
-        transition={transition}
+        transition={panelTransition}
         onPointerEnter={onPointerEnter}
         onPointerLeave={onPointerLeave}
         // A faixa inteira da pasta fechada abre o case, não só o cabeçalho:
@@ -107,7 +108,7 @@ export function CaseFolder({
               style={{ background: "color-mix(in oklab, var(--folder-accent) 22%, transparent)" }}
               initial={false}
               animate={{ rotate: isActive ? 0 : -12, opacity: isActive ? 1 : 0.72 }}
-              transition={transition}
+              transition={layoutTransition}
             >
               <FolderOpen
                 className="size-4"
@@ -142,7 +143,7 @@ export function CaseFolder({
                 opacity: isActive ? 1 : isHovered ? 0.85 : 0.35,
                 rotate: isActive ? 0 : -35,
               }}
-              transition={transition}
+              transition={layoutTransition}
             >
               <ArrowUpRight className="size-4 text-white/80" />
             </motion.span>
@@ -246,13 +247,13 @@ export function CaseFolder({
             style={{ background: "var(--folder-accent)" }}
             initial={false}
             animate={{ opacity: isActive ? 1 : 0.4, scale: isActive ? 1 : 0.8 }}
-            transition={transition}
+            transition={layoutTransition}
           />
           <motion.span
             className="truncate font-mono text-[11px] tracking-wide"
             initial={false}
             animate={{ color: isActive ? "oklch(1 0 0 / 0.92)" : "oklch(1 0 0 / 0.68)" }}
-            transition={transition}
+            transition={layoutTransition}
           >
             {caseStudy.tabLabel}
           </motion.span>

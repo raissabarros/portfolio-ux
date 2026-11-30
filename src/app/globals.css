@@ -254,18 +254,7 @@
       inset -1px 0 0 var(--folder-edge),
       inset 0 1px 0 color-mix(in oklab, var(--folder-accent) 45%, var(--folder-edge)),
       inset 0 -1px 0 var(--folder-edge),
-      0 2px 6px -2px oklch(0 0 0 / 0.5),
-      0 22px 44px -20px oklch(0 0 0 / 0.75);
-  }
-
-  .folder-panel[data-hovered="true"] {
-    box-shadow:
-      inset 1px 0 0 color-mix(in oklab, var(--folder-accent) 30%, var(--folder-edge)),
-      inset -1px 0 0 color-mix(in oklab, var(--folder-accent) 30%, var(--folder-edge)),
-      inset 0 1px 0 color-mix(in oklab, var(--folder-accent) 65%, var(--folder-edge)),
-      inset 0 -1px 0 var(--folder-edge),
-      0 2px 6px -2px oklch(0 0 0 / 0.5),
-      0 18px 36px -18px oklch(0 0 0 / 0.72);
+      0 1px 3px -1px oklch(0 0 0 / 0.45);
   }
 
   .folder-panel[data-active="true"] {
@@ -274,8 +263,7 @@
       inset -1px 0 0 color-mix(in oklab, var(--folder-accent) 32%, var(--folder-edge)),
       inset 0 1px 0 color-mix(in oklab, var(--folder-accent) 70%, var(--folder-edge)),
       inset 0 -1px 0 var(--folder-edge),
-      0 4px 10px -4px oklch(0 0 0 / 0.55),
-      0 44px 80px -28px oklch(0 0 0 / 0.85);
+      0 2px 6px -2px oklch(0 0 0 / 0.5);
   }
 }
 
