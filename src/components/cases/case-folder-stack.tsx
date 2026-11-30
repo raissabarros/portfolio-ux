@@ -287,10 +287,7 @@ export function CaseFolderStack({ cases, defaultIndex = 0 }: CaseFolderStackProp
                 onPointerLeave={() =>
                   setHoveredIndex((current) => (current === index ? null : current))
                 }
-                onFocus={() => {
-                  setHoveredIndex(index);
-                  setActiveIndex(index);
-                }}
+                onFocus={() => setHoveredIndex(index)}
               />
             );
           })}

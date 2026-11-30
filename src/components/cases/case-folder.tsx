@@ -93,7 +93,14 @@ export function CaseFolder({
         onPointerLeave={onPointerLeave}
         // A faixa inteira da pasta fechada abre o case, não só o cabeçalho:
         // mirar uma linha de 70px em 3D é frustrante.
-        onClick={isActive ? undefined : onSelect}
+        onClick={
+          isActive
+            ? undefined
+            : (event) => {
+                if (event.target !== event.currentTarget) return;
+                onSelect();
+              }
+        }
       >
         <div className="relative" style={{ height: layout.contentHeight }}>
           <button
@@ -238,7 +245,10 @@ export function CaseFolder({
       {/* Aba da pasta, pintada por último para cobrir a borda superior do corpo. */}
       <div
         aria-hidden
-        onClick={onSelect}
+        onClick={(event) => {
+          event.stopPropagation();
+          onSelect();
+        }}
         onPointerEnter={onPointerEnter}
         onPointerLeave={onPointerLeave}
         className="folder-surface folder-tab absolute top-0 cursor-pointer rounded-t-[13px]"
