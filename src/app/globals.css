@@ -112,15 +112,14 @@
 
 @layer components {
   /*
-   * Slab used by every timeline card. The inset highlight fakes a lit top edge,
-   * which is what sells the panels as physical objects once they tilt.
+   * The single surface used by cards, the scrubber and the filter group.
    *
-   * Deliberately no `backdrop-filter`: these are transformed in 3D on every
-   * scroll frame, and compositing a blurred backdrop per card is the one thing
-   * that reliably drops frames here. The layered gradient reads as glass anyway.
+   * Deliberately no `backdrop-filter` anywhere. Cards are transformed in 3D on
+   * every scroll frame, and the scrubber is sticky, so a blurred backdrop on
+   * either one has to read back the pixels behind it and re-composite every
+   * frame while scrolling. The layered gradient reads as glass on its own.
    */
-  .surface-slab,
-  .surface-glass {
+  .surface-slab {
     background:
       linear-gradient(
         180deg,
@@ -136,9 +135,24 @@
       0 24px 48px -24px oklch(0 0 0 / 0.75);
   }
 
-  /* Same slab, plus the blur — for static chrome that never transforms. */
-  .surface-glass {
-    backdrop-filter: blur(16px) saturate(140%);
+  /*
+   * Backdrop ambience. Painted as gradients rather than as blurred circles:
+   * `filter: blur(140px)` over a 34rem element is one of the most expensive
+   * things on the page to rasterize, and a radial gradient is visually
+   * indistinguishable here at a fraction of the cost.
+   */
+  .ambience-glows {
+    background-image:
+      radial-gradient(
+        60rem 40rem at 6% -8%,
+        color-mix(in oklab, var(--glow-1) 18%, transparent),
+        transparent 70%
+      ),
+      radial-gradient(
+        55rem 45rem at 104% 36%,
+        color-mix(in oklab, var(--glow-2) 11%, transparent),
+        transparent 70%
+      );
   }
 
   .text-gradient-accent {
@@ -191,6 +205,26 @@
       color-mix(in oklab, white 24%, transparent) 75%,
       transparent
     );
+  }
+
+  /*
+   * Halo on the node of an ongoing role. A CSS animation rather than a JS one:
+   * it loops forever, and driving it from Motion's animation frame would keep
+   * the main thread busy even with the page idle and the node off screen.
+   */
+  .node-halo {
+    animation: node-halo 2.4s ease-out infinite;
+  }
+}
+
+@keyframes node-halo {
+  from {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  to {
+    transform: scale(2.2);
+    opacity: 0;
   }
 }
 

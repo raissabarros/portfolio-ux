@@ -27,7 +27,7 @@ export function TimelineFilters({ value, onChange, counts }: TimelineFiltersProp
     <div
       role="group"
       aria-label="Filter timeline entries"
-      className="surface-glass flex w-full flex-col gap-1 rounded-2xl p-1.5 sm:w-auto sm:flex-row"
+      className="surface-slab flex w-full flex-col gap-1 rounded-2xl p-1.5 sm:w-auto sm:flex-row"
     >
       {OPTIONS.map((option) => {
         const isSelected = value === option.value;

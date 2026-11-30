@@ -3,7 +3,6 @@
 import {
   motion,
   useInView,
-  useMotionTemplate,
   useMotionValue,
   useReducedMotion,
   useScroll,
@@ -48,9 +47,10 @@ const KIND_STYLES = {
  */
 const TILT = [0, 0.44, 0.56, 1];
 
-/** Soft, slightly lagging spring — the lag is what makes the pass feel physical. */
-const SCROLL_SPRING = { stiffness: 130, damping: 32, mass: 0.35, restDelta: 0.0005 };
 const POINTER_SPRING = { stiffness: 220, damping: 26, mass: 0.4 };
+
+/** Side of the square sheen sprite, in px. Also used to centre it on the cursor. */
+const SHEEN_SIZE = 420;
 
 interface TimelineCardProps {
   entry: TimelineEntry;
@@ -72,11 +72,15 @@ export function TimelineCard({ entry, index, side, isActive, onActivate }: Timel
 
   // 0 → row's top edge is entering from the bottom of the viewport.
   // 1 → row's bottom edge has reached the top of the viewport.
-  const { scrollYProgress } = useScroll({
+  //
+  // Used directly, with no spring in between: Lenis already hands us an eased
+  // scroll position, so spring-smoothing the derived progress only added a
+  // second animation loop per card — ten of them running every frame — for a
+  // lag that is barely perceptible once the scroll itself is already smooth.
+  const { scrollYProgress: pass } = useScroll({
     target: rowRef,
     offset: ["start 95%", "end 5%"],
   });
-  const pass = useSpring(scrollYProgress, SCROLL_SPRING);
 
   const opacity = useTransform(pass, [0, 0.16, 0.56, 0.94], [0, 1, 1, 0.34]);
   const y = useTransform(pass, TILT, [70, 0, 0, -58]);
@@ -101,9 +105,12 @@ export function TimelineCard({ entry, index, side, isActive, onActivate }: Timel
   const sheenTarget = useMotionValue(0);
   const sheenOpacity = useSpring(sheenTarget, POINTER_SPRING);
 
-  const sheenX = useTransform(pointerX, (value) => `${(value + 0.5) * 100}%`);
-  const sheenY = useTransform(pointerY, (value) => `${(value + 0.5) * 100}%`);
-  const sheen = useMotionTemplate`radial-gradient(420px circle at ${sheenX} ${sheenY}, color-mix(in oklab, ${kind.accent} 26%, transparent), transparent 68%)`;
+  // The sheen is a fixed-size sprite that gets translated under the cursor. It
+  // used to be a `radial-gradient` string rebuilt from the pointer position on
+  // every frame, which meant re-rasterizing the gradient and repainting the
+  // whole card continuously while hovering. Moving it is compositor-only work.
+  const sheenX = useMotionValue(-SHEEN_SIZE);
+  const sheenY = useMotionValue(-SHEEN_SIZE);
 
   // A thin band across the middle of the viewport decides which entry the
   // progress rail and spine treat as current.
@@ -117,11 +124,15 @@ export function TimelineCard({ entry, index, side, isActive, onActivate }: Timel
       if (prefersReducedMotion || event.pointerType !== "mouse") return;
       const bounds = cardRef.current?.getBoundingClientRect();
       if (!bounds) return;
-      pointerX.set((event.clientX - bounds.left) / bounds.width - 0.5);
-      pointerY.set((event.clientY - bounds.top) / bounds.height - 0.5);
+      const offsetX = event.clientX - bounds.left;
+      const offsetY = event.clientY - bounds.top;
+      pointerX.set(offsetX / bounds.width - 0.5);
+      pointerY.set(offsetY / bounds.height - 0.5);
+      sheenX.set(offsetX - SHEEN_SIZE / 2);
+      sheenY.set(offsetY - SHEEN_SIZE / 2);
       sheenTarget.set(1);
     },
-    [pointerX, pointerY, prefersReducedMotion, sheenTarget],
+    [pointerX, pointerY, prefersReducedMotion, sheenTarget, sheenX, sheenY],
   );
 
   const handlePointerLeave = useCallback(() => {
@@ -149,7 +160,10 @@ export function TimelineCard({ entry, index, side, isActive, onActivate }: Timel
           side === "left" ? "md:col-start-1" : "md:col-start-2",
         )}
       >
-        <motion.div style={passStyle} className="preserve-3d will-change-transform">
+        {/* No `will-change` here: nine cards each pinned to their own composited
+            3D layer costs more than the re-rasterization it saves, especially
+            without a GPU. */}
+        <motion.div style={passStyle} className="preserve-3d">
           <motion.div
             ref={cardRef}
             onPointerMove={handlePointerMove}
@@ -160,8 +174,15 @@ export function TimelineCard({ entry, index, side, isActive, onActivate }: Timel
             {/* Pointer-tracked specular sheen. */}
             <motion.div
               aria-hidden
-              style={{ background: sheen, opacity: sheenOpacity }}
-              className="pointer-events-none absolute inset-0"
+              style={{
+                x: sheenX,
+                y: sheenY,
+                opacity: sheenOpacity,
+                width: SHEEN_SIZE,
+                height: SHEEN_SIZE,
+                background: `radial-gradient(closest-side, color-mix(in oklab, ${kind.accent} 26%, transparent), transparent)`,
+              }}
+              className="pointer-events-none absolute top-0 left-0"
             />
 
             {/* Accent edge that lights up while the entry is the active one. */}
@@ -334,11 +355,9 @@ function SpineNode({
           transition={{ duration: 0.45, ease: "easeOut" }}
         />
         {ongoing ? (
-          <motion.span
-            className="absolute inset-0 rounded-full border"
+          <span
+            className="node-halo absolute inset-0 rounded-full border"
             style={{ borderColor: accent }}
-            animate={{ scale: [1, 2.2], opacity: [0.55, 0] }}
-            transition={{ duration: 2.4, repeat: Infinity, ease: "easeOut" }}
           />
         ) : null}
       </span>

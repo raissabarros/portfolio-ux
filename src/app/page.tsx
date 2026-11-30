@@ -151,13 +151,16 @@ function SampleDataNotice() {
 /**
  * Fixed backdrop: two accent glows over a faint blueprint grid, faded out toward
  * the bottom so the grid never competes with the cards it sits behind.
+ *
+ * Every layer here is a static gradient. The glows were previously large circles
+ * under `filter: blur(140px)`, which has to be re-rasterized whenever the layer
+ * is invalidated and was the single most expensive paint on the page.
  */
 function Ambience() {
   return (
     <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+      <div className="ambience-glows absolute inset-0" />
       <div className="absolute inset-0 bg-blueprint [mask-image:radial-gradient(120%_80%_at_50%_0%,black,transparent_75%)] opacity-60" />
-      <div className="absolute -top-40 -left-32 size-[34rem] rounded-full bg-glow-1/20 blur-[140px]" />
-      <div className="absolute top-1/3 -right-40 size-[38rem] rounded-full bg-glow-2/12 blur-[150px]" />
       <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-background to-transparent" />
     </div>
   );

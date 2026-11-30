@@ -6,7 +6,6 @@ import {
   motion,
   useMotionTemplate,
   useScroll,
-  useSpring,
   useTransform,
   type MotionValue,
 } from "motion/react";
@@ -15,8 +14,6 @@ import { useCallback, useMemo, useRef, useState } from "react";
 import { TimelineCard } from "@/components/timeline/timeline-card";
 import { TimelineFilters } from "@/components/timeline/timeline-filters";
 import { countByKind, getTimelineEntries, getYear, type TimelineFilter } from "@/lib/timeline";
-
-const SPINE_SPRING = { stiffness: 110, damping: 28, mass: 0.3, restDelta: 0.0005 };
 
 export function InteractiveTimeline() {
   const [filter, setFilter] = useState<TimelineFilter>("all");
@@ -38,11 +35,12 @@ export function InteractiveTimeline() {
 
   // Progress along the list, measured against the same 60% line the cards use to
   // decide what is "current", so the spine and the scrubber stay in agreement.
-  const { scrollYProgress } = useScroll({
+  // No spring, for the same reason the cards no longer use one: Lenis already
+  // eases the scroll position this is derived from.
+  const { scrollYProgress: spineProgress } = useScroll({
     target: listRef,
     offset: ["start 60%", "end 60%"],
   });
-  const spineProgress = useSpring(scrollYProgress, SPINE_SPRING);
 
   // Revealing a full-height gradient by clipping keeps the colour ramp at a
   // fixed scale; animating scaleY would squash the whole ramp into the fill.
@@ -138,7 +136,10 @@ export function InteractiveTimeline() {
                 style={{
                   top: spineHeadTop,
                   background: "var(--glow-2)",
-                  boxShadow: "0 0 24px 6px color-mix(in oklab, var(--glow-2) 45%, transparent)",
+                  // Kept small: this shadow is re-rasterized on every scroll
+                  // frame as the head travels, and a 24px blur over a 6px
+                  // spread was a far larger region to repaint than it looked.
+                  boxShadow: "0 0 10px 2px color-mix(in oklab, var(--glow-2) 45%, transparent)",
                 }}
               />
             </div>
@@ -179,7 +180,7 @@ function Scrubber({ progress, position, total, year, label }: ScrubberProps) {
 
   return (
     <div className="pointer-events-none sticky top-4 z-30 mt-10 flex justify-center">
-      <div className="surface-glass pointer-events-auto flex w-full max-w-md items-center gap-4 rounded-2xl px-4 py-3">
+      <div className="surface-slab pointer-events-auto flex w-full max-w-md items-center gap-4 rounded-2xl px-4 py-3">
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           <div className="flex items-baseline gap-2.5">
             <span className="font-mono text-base leading-none font-semibold tabular-nums">
@@ -208,7 +209,7 @@ function Scrubber({ progress, position, total, year, label }: ScrubberProps) {
 
 function EmptyState() {
   return (
-    <div className="surface-glass mt-10 flex flex-col items-center gap-3 rounded-3xl px-6 py-16 text-center">
+    <div className="surface-slab mt-10 flex flex-col items-center gap-3 rounded-3xl px-6 py-16 text-center">
       <SearchX className="size-6 text-muted-foreground" aria-hidden />
       <p className="text-sm font-medium">Nothing recorded under this filter yet</p>
       <p className="max-w-sm text-sm text-muted-foreground">
