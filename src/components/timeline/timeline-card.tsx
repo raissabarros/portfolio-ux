@@ -23,13 +23,13 @@ import { cn } from "cn";
  */
 const KIND_STYLES = {
   experience: {
-    label: "Experience",
+    label: "Experiência",
     Icon: Briefcase,
     accent: "var(--glow-1)",
     accentSoft: "color-mix(in oklab, var(--glow-1) 22%, transparent)",
   },
   certification: {
-    label: "Certification",
+    label: "Certificação",
     Icon: BadgeCheck,
     accent: "var(--glow-3)",
     accentSoft: "color-mix(in oklab, var(--glow-3) 22%, transparent)",
@@ -211,7 +211,7 @@ export function TimelineCard({ entry, index, side, isActive, onActivate }: Timel
                       className="size-1.5 animate-pulse rounded-full"
                       style={{ backgroundColor: kind.accent }}
                     />
-                    Current
+                    Atual
                   </span>
                 ) : null}
               </div>
@@ -245,7 +245,7 @@ export function TimelineCard({ entry, index, side, isActive, onActivate }: Timel
                       className="label-mono ml-auto inline-flex items-center gap-1 rounded-full underline-offset-4 transition-colors hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
                       style={{ color: kind.accent }}
                     >
-                      Verify
+                      Verificar
                       <ArrowUpRight className="size-3" aria-hidden />
                     </a>
                   ) : null}

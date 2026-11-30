@@ -7,7 +7,7 @@ import { site } from "@/data/site";
 import { cn } from "cn";
 
 const LINKS = [
-  { href: "/", label: "Home" },
+  { href: "/", label: "Início" },
   { href: "/timeline", label: "Timeline" },
   { href: "/cases", label: "Cases" },
 ] as const;

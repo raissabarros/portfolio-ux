@@ -11,7 +11,7 @@ function parseMonth(value: string): Date {
   return new Date(Date.UTC(year, (month ?? 1) - 1, 1));
 }
 
-const monthYear = new Intl.DateTimeFormat("en-US", {
+const monthYear = new Intl.DateTimeFormat("pt-BR", {
   month: "short",
   year: "numeric",
   timeZone: "UTC",
@@ -35,27 +35,27 @@ function monthsBetween(start: string, end: string | null): number {
   );
 }
 
-/** "2 yr 5 mo" / "8 mo" / "3 yr". Inclusive of the starting month. */
+/** "2 a 5 m" / "8 m" / "3 a". Inclui o mês inicial. */
 export function formatDuration(start: string, end: string | null): string {
   const total = Math.max(1, monthsBetween(start, end) + 1);
   const years = Math.floor(total / 12);
   const months = total % 12;
 
   const parts: string[] = [];
-  if (years > 0) parts.push(`${years} yr`);
-  if (months > 0) parts.push(`${months} mo`);
+  if (years > 0) parts.push(`${years} a`);
+  if (months > 0) parts.push(`${months} m`);
   return parts.join(" ");
 }
 
 /**
- * Experiences read as a range; certifications are a single moment, so they get
- * an "Issued" label instead of a misleading open-ended range.
+ * Experiências leem como intervalo; certificações são um momento, então ganham
+ * o rótulo "Emitida" em vez de um intervalo aberto.
  */
 export function formatPeriod(entry: TimelineEntry): string {
   if (entry.kind === "certification") {
-    return `Issued ${formatMonthYear(entry.start)}`;
+    return `Emitida ${formatMonthYear(entry.start)}`;
   }
-  const end = entry.end ? formatMonthYear(entry.end) : "Present";
+  const end = entry.end ? formatMonthYear(entry.end) : "Atual";
   return `${formatMonthYear(entry.start)} — ${end}`;
 }
 

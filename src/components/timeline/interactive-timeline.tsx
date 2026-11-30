@@ -79,13 +79,14 @@ export function InteractiveTimeline() {
     >
       <header className="flex flex-col gap-8">
         <div className="flex flex-col gap-4">
-          <span className="label-mono text-gradient-accent">Career timeline</span>
+          <span className="label-mono text-gradient-accent">Timeline de carreira</span>
           <h2 className="max-w-2xl text-4xl leading-[1.05] font-semibold tracking-tight text-balance sm:text-5xl">
-            Every role and every certification, in the order it happened
+            Cada cargo e cada certificação, na ordem em que aconteceram
           </h2>
           <p className="max-w-xl text-base leading-relaxed text-muted-foreground">
-            Scroll to move through it. Roles and certifications share one spine, so you
-            can see when each qualification landed against the work it came out of.
+            Role a página para atravessar a timeline. Cargos e certificações
+            compartilham a mesma coluna, para você ver quando cada formação entrou
+            em relação ao trabalho que ela acompanhou.
           </p>
         </div>
 
@@ -213,10 +214,11 @@ function EmptyState() {
   return (
     <div className="surface-slab mt-10 flex flex-col items-center gap-3 rounded-3xl px-6 py-16 text-center">
       <SearchX className="size-6 text-muted-foreground" aria-hidden />
-      <p className="text-sm font-medium">Nothing recorded under this filter yet</p>
+      <p className="text-sm font-medium">Nada registrado neste filtro ainda</p>
       <p className="max-w-sm text-sm text-muted-foreground">
-        Add an entry to <code className="font-mono text-xs">src/data/timeline.ts</code> and it will
-        show up here on the next reload.
+        Adicione uma entrada em{" "}
+        <code className="font-mono text-xs">src/data/timeline.ts</code> e ela
+        aparece aqui no próximo reload.
       </p>
     </div>
   );

@@ -14,9 +14,9 @@ import {
 
 export default function Home() {
   const stats = [
-    { value: `${totalExperienceYears()}+`, label: "Years shipping" },
-    { value: String(countByKind("experience")), label: "Roles" },
-    { value: String(countByKind("certification")), label: "Certifications" },
+    { value: `${totalExperienceYears()}+`, label: "Anos de entrega" },
+    { value: String(countByKind("experience")), label: "Cargos" },
+    { value: String(countByKind("certification")), label: "Certificações" },
     { value: String(countCases()), label: "Cases" },
   ];
 
@@ -28,7 +28,7 @@ export default function Home() {
       { href: site.links.github, label: "GitHub" },
       { href: site.links.linkedin, label: "LinkedIn" },
       { href: site.links.dribbble, label: "Dribbble" },
-      { href: site.links.resume, label: "Resume" },
+      { href: site.links.resume, label: "Currículo" },
     ] as const
   ).filter((link) => link.href.length > 0);
 
@@ -38,7 +38,7 @@ export default function Home() {
         <div className="grid w-full gap-16 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
           <div className="flex flex-col gap-7">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="label-mono text-gradient-accent">Portfolio</span>
+              <span className="label-mono text-gradient-accent">Portfólio</span>
               <span aria-hidden className="h-px w-10 bg-border" />
               <SampleDataNotice />
             </div>
@@ -98,19 +98,19 @@ export default function Home() {
       </section>
 
       <section className="mx-auto w-full max-w-6xl px-4 pb-28 sm:px-8">
-        <h2 className="label-mono text-muted-foreground">Two ways in</h2>
+        <h2 className="label-mono text-muted-foreground">Dois caminhos</h2>
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           <SectionLink
             href="/timeline"
-            kicker="Career timeline"
-            title="Every role and every certification, in the order it happened"
-            description="Roles and credentials on one spine, so you can see when each qualification landed against the work it came out of."
+            kicker="Timeline de carreira"
+            title="Cada cargo e cada certificação, na ordem em que aconteceram"
+            description="Cargos e credenciais na mesma coluna, para você ver quando cada formação entrou em relação ao trabalho que ela acompanhou."
           />
           <SectionLink
             href="/cases"
-            kicker="Selected cases"
-            title="The projects, taken apart"
-            description="A closer look at individual projects: the problem, the decisions behind the design, and what shipped."
+            kicker="Cases selecionados"
+            title="Os projetos, desmontados"
+            description="Um olhar mais perto em cada projeto: o problema, as decisões de design e o que de fato subiu."
           />
         </div>
       </section>
@@ -138,18 +138,13 @@ function SectionLink({
       <p className="text-xl leading-snug font-semibold tracking-tight text-balance">{title}</p>
       <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
       <span className="label-mono mt-2 inline-flex items-center gap-2 text-foreground/70 transition-colors group-hover:text-foreground">
-        Open
+        Abrir
         <ArrowUpRight className="size-3.5" aria-hidden />
       </span>
     </Link>
   );
 }
 
-/**
- * Fills the hero's second column with the two entries a visitor looks for first,
- * on a short stub of spine that previews the timeline's visual language.
- * Hidden below `lg`, where the column would only push the page further down.
- */
 function LatestPanel({
   role,
   certification,
@@ -158,8 +153,8 @@ function LatestPanel({
   certification: TimelineEntry | undefined;
 }) {
   const items = [
-    { kicker: "Currently", accent: "var(--glow-1)", entry: role },
-    { kicker: "Latest credential", accent: "var(--glow-3)", entry: certification },
+    { kicker: "Agora", accent: "var(--glow-1)", entry: role },
+    { kicker: "Última credencial", accent: "var(--glow-3)", entry: certification },
   ].filter((item): item is { kicker: string; accent: string; entry: TimelineEntry } =>
     Boolean(item.entry),
   );
@@ -198,12 +193,12 @@ function SampleDataNotice() {
     <Tooltip>
       <TooltipTrigger className="label-mono inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
         <Info className="size-3" aria-hidden />
-        Sample data
+        Dados de exemplo
       </TooltipTrigger>
       <TooltipContent side="bottom" className="max-w-xs">
-        Identity, roles, certifications and cases are placeholders. Edit
-        src/data/site.ts, timeline.ts and cases.ts — nothing else needs changing
-        for a content-only update.
+        Identidade, cargos, certificações e cases ainda são placeholders. Edite
+        src/data/site.ts, timeline.ts e cases.ts — nada mais precisa mudar para
+        uma atualização só de conteúdo.
       </TooltipContent>
     </Tooltip>
   );

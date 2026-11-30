@@ -7,9 +7,9 @@ import type { TimelineFilter } from "@/lib/timeline";
 import { cn } from "cn";
 
 const OPTIONS: ReadonlyArray<{ value: TimelineFilter; label: string; Icon: LucideIcon }> = [
-  { value: "all", label: "Everything", Icon: LayoutList },
-  { value: "experience", label: "Experience", Icon: Briefcase },
-  { value: "certification", label: "Certifications", Icon: BadgeCheck },
+  { value: "all", label: "Tudo", Icon: LayoutList },
+  { value: "experience", label: "Experiência", Icon: Briefcase },
+  { value: "certification", label: "Certificações", Icon: BadgeCheck },
 ];
 
 interface TimelineFiltersProps {
@@ -26,7 +26,7 @@ export function TimelineFilters({ value, onChange, counts }: TimelineFiltersProp
      */
     <div
       role="group"
-      aria-label="Filter timeline entries"
+      aria-label="Filtrar entradas da timeline"
       className="surface-slab flex w-full flex-col gap-1 rounded-2xl p-1.5 sm:w-auto sm:flex-row"
     >
       {OPTIONS.map((option) => {

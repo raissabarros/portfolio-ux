@@ -1,9 +1,8 @@
 /**
- * Site-wide identity and copy. Edit this file (and the timeline / cases data
- * files) when swapping sample content for the real portfolio — page components
- * read from here and should not need touching for a content-only update.
+ * Identidade e textos do site. Edite este arquivo (e os de timeline / cases)
+ * para trocar o conteúdo de exemplo pelo real — as páginas só leem daqui.
  *
- * Everything below is placeholder until you fill it in.
+ * Tudo abaixo é placeholder até você preencher.
  */
 
 export const site = {
@@ -11,16 +10,16 @@ export const site = {
   role: "Product designer & engineer",
   location: "São Paulo, BR",
   email: "hello@example.com",
-  /** Short line under the name on the home hero. */
-  tagline: "The work, the proof, and exactly when each one landed.",
+  /** Linha curta sob o nome no hero da home. */
+  tagline: "O trabalho, a prova e exatamente quando cada um entrou.",
   /**
-   * One or two sentences of about-me copy. Keep it specific: what you ship,
-   * who you ship it for. Avoid CV-speak.
+   * Uma ou duas frases de apresentação. Seja específica: o que você entrega
+   * e para quem. Evite jargão de CV.
    */
   about:
-    "I design and build product interfaces end to end — from the first research pass to the component that lands in production. Most of my work sits at the seam between design systems and front-end platforms.",
+    "Eu desenho e construo interfaces de produto de ponta a ponta — da primeira rodada de pesquisa ao componente que sobe em produção. A maior parte do meu trabalho mora na costura entre design systems e plataformas front-end.",
   links: {
-    /** Leave empty strings to hide a link from the home page. */
+    /** Deixe string vazia para esconder o link na home. */
     github: "",
     linkedin: "",
     dribbble: "",
