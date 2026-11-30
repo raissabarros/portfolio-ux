@@ -7,7 +7,7 @@ colour tokens, backdrop and smooth-scroll provider only exist once:
 | --- | --- |
 | `/` | Home — hero, stats, and links into the other two pages |
 | `/timeline` | Scroll-driven career timeline (roles + certifications on one spine) |
-| `/cases` | Placeholder for the 3D cases component, waiting to be moved in |
+| `/cases` | Selected case studies (gallery in the timeline’s visual language; drop-in point for the 3D component) |
 
 Each page is still viewable on its own URL while you build it — that is the
 reason for routes rather than three separate apps.
@@ -23,8 +23,8 @@ npm run dev
 
 Then open <http://127.0.0.1:43917>.
 
-No environment variables, database or external services are needed — the timeline
-renders entirely from a local data file.
+No environment variables, database or external services are needed — every page
+renders from local data files under `src/data/`.
 
 Other scripts:
 
@@ -36,14 +36,17 @@ npm run lint       # eslint
 
 ## Editing the content
 
-Everything on the timeline comes from one array:
+Three data files, all placeholders until you fill them in:
 
-```
-src/data/timeline.ts
-```
+| File | What it drives |
+| --- | --- |
+| `src/data/site.ts` | Name, role, tagline, about, email, social links |
+| `src/data/timeline.ts` | Roles and certifications on `/timeline` |
+| `src/data/cases.ts` | Case studies on `/cases` |
 
-> The entries currently in that file are **placeholders**. Replace them with your
-> real roles and certifications — no other file needs to change.
+Nothing else needs to change for a content-only update. The 3D cases component
+(built outside this repo) swaps in by replacing `CasesGallery` in
+`src/app/cases/page.tsx`; the data shape in `cases.ts` is already shared.
 
 Each entry looks like this:
 
@@ -128,22 +131,23 @@ src/
     layout.tsx                 fonts, Lenis, nav, footer, ambience — shared by every page
     page.tsx                   /
     timeline/page.tsx          /timeline
-    cases/page.tsx             /cases (placeholder)
+    cases/page.tsx             /cases
     globals.css                dark-only tokens, accent ramp, slab + grid utilities
   components/
     ambience.tsx               fixed backdrop (shared)
     site-nav.tsx               sticky top nav (shared)
     site-footer.tsx            footer (shared)
     smooth-scroll.tsx          one Lenis provider for the whole site
-    timeline/
-      interactive-timeline.tsx spine, sticky scrubber, filtering, empty state
-      timeline-card.tsx        one entry: scroll-linked 3D pass + pointer tilt
-      timeline-filters.tsx     Everything / Experience / Certifications tabs
+    timeline/                  scroll-driven 3D career timeline
+    cases/cases-gallery.tsx    gallery until the 3D cases component is moved in
     ui/                        shadcn/ui primitives
   data/
-    timeline.ts                ← the only file you need to edit for timeline content
+    site.ts                    identity + links
+    timeline.ts                roles + certifications
+    cases.ts                   case studies
   lib/
     timeline.ts                sorting, date formatting, durations, monograms
+    cases.ts                   case sorting + accent helpers
 ```
 
 ## Stack

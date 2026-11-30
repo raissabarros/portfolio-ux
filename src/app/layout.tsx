@@ -6,6 +6,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteNav } from "@/components/site-nav";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { site } from "@/data/site";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -20,11 +21,10 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "Raissa Barros — Portfolio",
-    template: "%s — Raissa Barros",
+    default: `${site.name} — Portfolio`,
+    template: `%s — ${site.name}`,
   },
-  description:
-    "Portfolio: the work, the proof, and exactly when each one landed.",
+  description: site.about,
 };
 
 /*

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import { site } from "@/data/site";
 import { cn } from "cn";
 
 const LINKS = [
@@ -29,7 +30,7 @@ export function SiteNav() {
           href="/"
           className="label-mono text-gradient-accent shrink-0 rounded-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
         >
-          Raissa Barros
+          {site.name}
         </Link>
 
         <ul className="flex items-center gap-1">

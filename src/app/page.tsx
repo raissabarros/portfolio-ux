@@ -1,8 +1,10 @@
-import { ArrowUpRight, Info } from "lucide-react";
+import { ArrowUpRight, Info, Mail } from "lucide-react";
 import Link from "next/link";
 
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { site } from "@/data/site";
 import type { TimelineEntry } from "@/data/timeline";
+import { countCases } from "@/lib/cases";
 import {
   countByKind,
   formatPeriod,
@@ -15,10 +17,20 @@ export default function Home() {
     { value: `${totalExperienceYears()}+`, label: "Years shipping" },
     { value: String(countByKind("experience")), label: "Roles" },
     { value: String(countByKind("certification")), label: "Certifications" },
+    { value: String(countCases()), label: "Cases" },
   ];
 
   const latestRole = getTimelineEntries("experience")[0];
   const latestCertification = getTimelineEntries("certification")[0];
+
+  const socialLinks = (
+    [
+      { href: site.links.github, label: "GitHub" },
+      { href: site.links.linkedin, label: "LinkedIn" },
+      { href: site.links.dribbble, label: "Dribbble" },
+      { href: site.links.resume, label: "Resume" },
+    ] as const
+  ).filter((link) => link.href.length > 0);
 
   return (
     <>
@@ -31,14 +43,18 @@ export default function Home() {
               <SampleDataNotice />
             </div>
 
-            <h1 className="text-5xl leading-[0.98] font-semibold tracking-tight text-balance sm:text-6xl">
-              The work, the proof, and exactly when each one landed.
-            </h1>
+            <div className="flex flex-col gap-2">
+              <p className="label-mono text-muted-foreground">
+                {site.role}
+                {site.location ? ` · ${site.location}` : null}
+              </p>
+              <h1 className="text-5xl leading-[0.98] font-semibold tracking-tight text-balance sm:text-6xl">
+                {site.tagline}
+              </h1>
+            </div>
 
             <p className="max-w-xl text-lg leading-relaxed text-muted-foreground">
-              Most CVs separate what you did from what you studied, which hides the
-              part that matters: the order. This one puts both on a single spine you
-              read by scrolling.
+              {site.about}
             </p>
 
             <dl className="mt-2 flex flex-wrap gap-x-12 gap-y-6">
@@ -51,6 +67,30 @@ export default function Home() {
                 </div>
               ))}
             </dl>
+
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              {site.email && !site.email.includes("example.com") ? (
+                <a
+                  href={`mailto:${site.email}`}
+                  className="label-mono inline-flex items-center gap-2 rounded-full border border-border px-4 py-2.5 text-foreground/80 transition-colors hover:border-white/25 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  <Mail className="size-3.5" aria-hidden />
+                  {site.email}
+                </a>
+              ) : null}
+              {socialLinks.map((link) => (
+                <a
+                  key={link.label}
+                  href={link.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="label-mono inline-flex items-center gap-1.5 rounded-full border border-border px-4 py-2.5 text-foreground/80 transition-colors hover:border-white/25 hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                >
+                  {link.label}
+                  <ArrowUpRight className="size-3.5" aria-hidden />
+                </a>
+              ))}
+            </div>
           </div>
 
           <LatestPanel role={latestRole} certification={latestCertification} />
@@ -128,11 +168,6 @@ function LatestPanel({
 
   return (
     <div className="relative hidden lg:block">
-      {/*
-        The rail and the dots are both anchored to the left edge of the rows, so
-        their alignment falls out of the layout instead of depending on a tuned
-        negative offset that has to be kept in step with the row padding.
-      */}
       <div aria-hidden className="timeline-spine-stub absolute top-3 bottom-3 left-[3px] w-px" />
 
       <ul className="flex flex-col gap-4">
@@ -166,8 +201,9 @@ function SampleDataNotice() {
         Sample data
       </TooltipTrigger>
       <TooltipContent side="bottom" className="max-w-xs">
-        Roles and certifications are placeholders. Replace the entries in
-        src/data/timeline.ts with your own — nothing else needs editing.
+        Identity, roles, certifications and cases are placeholders. Edit
+        src/data/site.ts, timeline.ts and cases.ts — nothing else needs changing
+        for a content-only update.
       </TooltipContent>
     </Tooltip>
   );
