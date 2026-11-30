@@ -76,7 +76,7 @@ and a "Current" chip to the card.
 | Card 3D pass | `useScroll` per row, mapped to `rotateX` / `rotateY` / `translateZ` / `scale` / `opacity` |
 | Spine fill | One `useScroll` over the whole list, revealing a full-height gradient via `clip-path` so the colour ramp keeps a fixed scale |
 | Active entry | `useInView` with a thin band at the viewport's middle, lifted into the sticky scrubber and the spine node glow |
-| Pointer tilt | Independent springs on a nested transform layer, plus a sheen sprite translated under the cursor |
+| Pointer tilt | Independent springs on a nested transform layer, so hovering a card tilts it toward the cursor without disturbing its scroll transform |
 
 Cards alternate sides of the spine on `md` and up, and collapse to a single
 left-aligned column below that. Each card gets its own `perspective` so slabs at
@@ -105,9 +105,12 @@ so a few things here are deliberate and look like omissions:
   runs forever, and driving it from Motion would keep the main thread busy with
   the page idle and the node off screen.
 
-Anything scroll-linked should animate `transform` and `opacity` only. The sheen
-is the cautionary tale: it was a `radial-gradient` string rebuilt from the cursor
-position each frame, which repainted the whole card continuously on hover.
+Anything scroll-linked or pointer-linked should animate `transform` and `opacity`
+only. The cautionary tale is a glow that used to follow the cursor across each
+card: it was a `radial-gradient` string rebuilt from the pointer position every
+frame, so it repainted the whole card continuously while hovering. It has since
+been removed, but the trap is easy to walk back into with any background,
+`box-shadow` or `filter` driven from a pointer or scroll position.
 
 ## Layout
 

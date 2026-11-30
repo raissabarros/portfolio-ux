@@ -70,7 +70,7 @@
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.72 0.17 273 / 55%);
 
-  /* Accent ramp shared by node glows, card sheens, chips and links. */
+  /* Accent ramp shared by node glows, chips, links and the spine fill. */
   --glow-1: oklch(0.7 0.19 282);
   --glow-2: oklch(0.79 0.14 231);
   --glow-3: oklch(0.86 0.13 187);
