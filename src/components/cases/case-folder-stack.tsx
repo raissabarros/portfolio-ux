@@ -1,16 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { FolderOpen } from "lucide-react";
-import {
-  motion,
-  useMotionTemplate,
-  useMotionValue,
-  useReducedMotion,
-  useSpring,
-  useTransform,
-  type Transition,
-} from "motion/react";
+import { motion, useReducedMotion, type Transition } from "motion/react";
 
 import { CaseFolder, type FolderLayout } from "@/components/cases/case-folder";
 import type { CaseStudy } from "@/lib/cases";
@@ -76,7 +68,8 @@ const HOVER_SLIDE = 10;
 
 const SOFT_EASE = [0.16, 1, 0.3, 1] as const;
 
-const CURSOR_SPRING = { stiffness: 45, damping: 16, mass: 0.7 } as const;
+/** Inclinação fixa do palco (antes vinha do tilt com o cursor). */
+const STAGE_ROTATE_X = 5;
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
@@ -125,7 +118,6 @@ export function CaseFolderStack({ cases, defaultIndex = 0 }: CaseFolderStackProp
   // HTML do servidor; a medição real acontece no efeito abaixo.
   const [isDesktop, setIsDesktop] = useState(true);
 
-  const stageRef = useRef<HTMLDivElement>(null);
   const prefersReducedMotion = useReducedMotion();
   const geometry = isDesktop ? DESKTOP_GEOMETRY : MOBILE_GEOMETRY;
 
@@ -137,48 +129,6 @@ export function CaseFolderStack({ cases, defaultIndex = 0 }: CaseFolderStackProp
     query.addEventListener("change", sync);
     return () => query.removeEventListener("change", sync);
   }, []);
-
-  // Posição do cursor normalizada em -0.5..0.5 dentro do palco.
-  const pointerX = useMotionValue(0);
-  const pointerY = useMotionValue(0);
-  // Posição em px para o brilho que segue o cursor.
-  const glowX = useMotionValue(0);
-  const glowY = useMotionValue(0);
-
-  const smoothX = useSpring(pointerX, CURSOR_SPRING);
-  const smoothY = useSpring(pointerY, CURSOR_SPRING);
-  const smoothGlowX = useSpring(glowX, { stiffness: 28, damping: 14, mass: 0.9 });
-  const smoothGlowY = useSpring(glowY, { stiffness: 28, damping: 14, mass: 0.9 });
-
-  // A pilha inteira se inclina de leve seguindo o cursor, partindo de um
-  // rotateX positivo que dá a sensação de olhar a gaveta de cima.
-  const rotateY = useTransform(smoothX, [-0.5, 0.5], [9.5, -9.5]);
-  const rotateX = useTransform(smoothY, [-0.5, 0.5], [-1, 11]);
-  const glow = useMotionTemplate`radial-gradient(420px circle at ${smoothGlowX}px ${smoothGlowY}px, oklch(0.8 0.08 264 / 0.18), transparent 72%)`;
-
-  // Só o acompanhamento do cursor é desligado: a inclinação de repouso fica,
-  // porque é estática e precisa sair igual do servidor e do cliente.
-  const trackCursor = isDesktop && !prefersReducedMotion;
-
-  const handlePointerMove = useCallback(
-    (event: React.PointerEvent<HTMLDivElement>) => {
-      const stage = stageRef.current;
-      if (!stage) return;
-
-      const rect = stage.getBoundingClientRect();
-      pointerX.set(clamp((event.clientX - rect.left) / rect.width - 0.5, -0.5, 0.5));
-      pointerY.set(clamp((event.clientY - rect.top) / rect.height - 0.5, -0.5, 0.5));
-      glowX.set(event.clientX - rect.left);
-      glowY.set(event.clientY - rect.top);
-    },
-    [glowX, glowY, pointerX, pointerY],
-  );
-
-  const handlePointerLeave = useCallback(() => {
-    pointerX.set(0);
-    pointerY.set(0);
-    setHoveredIndex(null);
-  }, [pointerX, pointerY]);
 
   const handleKeyDown = useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -259,7 +209,7 @@ export function CaseFolderStack({ cases, defaultIndex = 0 }: CaseFolderStackProp
       z: depthOf(index, activeIndex) + (isHovered && !prefersReducedMotion ? HOVER_LIFT : 0),
       rotateX: isActive ? 0 : isHovered ? 0.8 : 2.2,
       scale: isActive ? 1 : 1 - clamp(distance, 0, 4) * 0.004,
-      brightness: isActive ? 1 : isHovered ? 1 : 0.9,
+      opacity: isActive ? 1 : isHovered ? 1 : 0.92,
       panelHeight: isActive ? geometry.openPanel : closedPanel,
       tabHeight: geometry.tabHeight,
       tabLeft: 18 + (index % geometry.tabColumns) * geometry.tabStride,
@@ -282,33 +232,19 @@ export function CaseFolderStack({ cases, defaultIndex = 0 }: CaseFolderStackProp
   }
 
   return (
-    <div
-      className="relative"
-      onPointerMove={trackCursor ? handlePointerMove : undefined}
-      onPointerLeave={handlePointerLeave}
-    >
-      <motion.div
-        aria-hidden
-        className="pointer-events-none absolute -inset-x-16 -inset-y-12 hidden md:block"
-        style={{ background: glow }}
-      />
-
+    <div className="relative">
       <div
-        ref={stageRef}
         aria-label="Cases selecionados"
         onKeyDown={handleKeyDown}
+        onPointerLeave={() => setHoveredIndex(null)}
         className="[perspective-origin:50%_320px]"
         // A origem da perspectiva é fixa em px para não depender da altura do
         // palco, que muda conforme a pasta aberta.
         style={{ height: stageHeight, perspective: `${PERSPECTIVE}px` }}
       >
-        <motion.div
-          className="relative h-full [transform-style:preserve-3d]"
-          // `isDesktop` pode condicionar o que é renderizado porque começa como
-          // `true` nos dois lados e só muda depois da hidratação, num efeito.
-          // `prefersReducedMotion` não pode: o cliente já a conhece no primeiro
-          // render e o servidor nunca.
-          style={isDesktop ? { rotateX, rotateY } : undefined}
+        <div
+          className="relative h-full [transform-style:preserve-3d] max-md:[transform:none]"
+          style={isDesktop ? { transform: `rotateX(${STAGE_ROTATE_X}deg)` } : undefined}
         >
           {cases.map((caseStudy, index) => {
             const isActive = index === activeIndex;
@@ -341,7 +277,7 @@ export function CaseFolderStack({ cases, defaultIndex = 0 }: CaseFolderStackProp
               />
             );
           })}
-        </motion.div>
+        </div>
       </div>
     </div>
   );

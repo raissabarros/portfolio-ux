@@ -14,7 +14,7 @@ export type FolderLayout = {
   z: number;
   rotateX: number;
   scale: number;
-  brightness: number;
+  opacity: number;
   panelHeight: number;
   tabHeight: number;
   tabLeft: number;
@@ -69,7 +69,7 @@ export function CaseFolder({
         z: layout.z,
         rotateX: layout.rotateX,
         scale: layout.scale,
-        filter: `brightness(${layout.brightness})`,
+        opacity: layout.opacity,
       }}
       transition={transition}
     >
@@ -155,7 +155,6 @@ export function CaseFolder({
             animate={{
               opacity: isActive ? 1 : 0,
               y: isActive ? 0 : 14,
-              filter: isActive ? "blur(0px)" : "blur(6px)",
             }}
             transition={contentTransition}
           >
