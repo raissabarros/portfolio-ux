@@ -183,9 +183,47 @@ export function CaseFolder({
                 <h3 className="text-balance text-xl font-medium leading-snug tracking-tight text-white sm:text-2xl">
                   {caseStudy.title}
                 </h3>
-                <p className="mt-3 max-w-prose text-pretty text-sm leading-relaxed text-white/60">
-                  {caseStudy.summary}
-                </p>
+                {caseStudy.outcomes && caseStudy.outcomes.length > 0 ? (
+                  <div className="mt-4 space-y-3 max-w-prose">
+                    {caseStudy.context ? (
+                      <p className="text-pretty text-sm leading-relaxed text-white/55">
+                        {caseStudy.context}
+                      </p>
+                    ) : null}
+                    {caseStudy.action ? (
+                      <p className="text-pretty text-sm leading-relaxed text-white/55">
+                        {caseStudy.action}
+                      </p>
+                    ) : null}
+                    <div
+                      className="rounded-2xl border border-white/10 px-4 py-4 sm:px-5 sm:py-5"
+                      style={{
+                        background:
+                          "color-mix(in oklab, var(--folder-accent) 9%, oklch(0.2 0.02 274))",
+                      }}
+                    >
+                      <p className="label-mono text-[0.65rem] text-white/45">Resultado</p>
+                      <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-white/88">
+                        {caseStudy.outcomes.map((item) => (
+                          <li key={item} className="flex gap-2.5">
+                            <span
+                              className="mt-2 size-1.5 shrink-0 rounded-full"
+                              style={{
+                                background: "color-mix(in oklab, var(--folder-accent) 70%, white)",
+                              }}
+                              aria-hidden
+                            />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="mt-3 max-w-prose text-pretty text-sm leading-relaxed text-white/60">
+                    {caseStudy.summary}
+                  </p>
+                )}
 
                 <div className="mt-5 flex flex-wrap gap-2">
                   {caseStudy.services.map((service) => (
@@ -199,19 +237,28 @@ export function CaseFolder({
                   ))}
                 </div>
 
-                <dl className="mt-7 grid grid-cols-3 gap-4 border-t border-white/8 pt-5">
-                  {caseStudy.metrics.map((metric) => (
-                    <div key={metric.label}>
-                      <dt className="text-[11px] leading-tight text-white/40">{metric.label}</dt>
-                      <dd
-                        className="mt-1 text-lg font-medium tracking-tight sm:text-xl"
-                        style={{ color: "color-mix(in oklab, var(--folder-accent) 78%, white)" }}
-                      >
-                        {metric.value}
-                      </dd>
-                    </div>
-                  ))}
-                </dl>
+                {caseStudy.metrics.length > 0 ? (
+                  <dl
+                    className={cn(
+                      "mt-7 border-t border-white/8 pt-5",
+                      caseStudy.metrics.length === 1
+                        ? "max-w-xs"
+                        : "grid grid-cols-3 gap-4",
+                    )}
+                  >
+                    {caseStudy.metrics.map((metric) => (
+                      <div key={metric.label}>
+                        <dt className="text-[11px] leading-tight text-white/40">{metric.label}</dt>
+                        <dd
+                          className="mt-1 text-lg font-medium tracking-tight sm:text-xl"
+                          style={{ color: "color-mix(in oklab, var(--folder-accent) 78%, white)" }}
+                        >
+                          {metric.value}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : null}
               </div>
 
               <div className="flex flex-col gap-4">

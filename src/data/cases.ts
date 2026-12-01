@@ -20,6 +20,11 @@ export type CaseStudy = {
   year: string;
   role: string;
   summary: string;
+  /** Contexto e ação curtos; quando `outcomes` existe, o painel prioriza estes blocos. */
+  context?: string;
+  action?: string;
+  /** Resultados em destaque (lista no painel aberto). */
+  outcomes?: string[];
   services: string[];
   metrics: CaseMetric[];
   /** Cor de destaque da pasta, em oklch. */
@@ -39,18 +44,26 @@ export const caseStudies: CaseStudy[] = [
     year: "2025",
     role: "Product Designer",
     summary:
-      "Pedidos de gestão documental chegavam pelo Teams e continuavam em planilha: sem etapa clara, sem prazo na tela e sem saber quem aprova o quê. O acolhimento funcionava, mas cada um carregava o fluxo na cabeça. Liderei o discovery, desenhei o caminho real — status, desvios e responsáveis — e montei protótipo para quem pede e para quem acolhe e desenvolve. Cerca de quinze pessoas testaram em rodadas seguidas até ficar evidente como abrir uma demanda, acompanhar e homologar. O processo passou a viver num sistema único: prazos visíveis, histórico em base de dados, conclusão mais rápida, homologação registrada no produto e mais segurança no tratamento da informação.",
+      "Pedidos de gestão documental chegavam pelo Teams e continuavam em planilha: sem etapa clara, sem prazo na tela e sem saber quem aprova o quê.",
+    context:
+      "Demandas internas de gestão documental viviam no Teams e em Excel. Quem pedia não via etapa, prazo nem quem aprovava.",
+    action:
+      "Liderei discovery e protótipo com duas visões — solicitante e quem acolhe/desenvolve — e testei com cerca de quinze pessoas em rodadas até a jornada de criar, acompanhar e homologar ficar legível.",
+    outcomes: [
+      "Processo formal, com registro em base de dados",
+      "Mais segurança no tratamento da informação",
+      "Fluxo transparente: status e responsáveis na tela",
+      "Prazos claros para quem pede e quem executa",
+      "Menos tempo até concluir cada demanda",
+      "Homologação e aprovação registradas no sistema",
+    ],
     services: [
       "Discovery de fluxo",
       "Protótipo (solicitante e operação)",
       "Testes com usuários",
       "Requisitos para o time de dev",
     ],
-    metrics: [
-      { label: "Pessoas nos testes", value: "~15" },
-      { label: "Jornadas desenhadas", value: "2" },
-      { label: "Aprovação", value: "Registrada" },
-    ],
+    metrics: [{ label: "Testes de usabilidade", value: "~15 pessoas" }],
     accent: "oklch(0.72 0.12 168)",
     artwork:
       "radial-gradient(120% 120% at 20% 10%, oklch(0.78 0.11 182) 0%, transparent 58%), radial-gradient(95% 95% at 85% 75%, oklch(0.48 0.14 248) 0%, transparent 62%), linear-gradient(145deg, oklch(0.30 0.06 200), oklch(0.17 0.04 258))",
