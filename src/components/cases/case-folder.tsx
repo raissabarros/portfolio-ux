@@ -293,19 +293,17 @@ export function CaseFolder({
 
               {caseStudy.flowDiagram ? (
                 <figure className="min-w-0 lg:sticky lg:top-2">
-                  <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-2">
-                    {/* Propositalmente em baixa resolução; sem upscaling nem filtros de nitidez. */}
-                    <img
-                      src={caseStudy.flowDiagram.src}
-                      alt={caseStudy.flowDiagram.alt}
-                      width={640}
-                      height={480}
-                      className="mx-auto max-h-[min(480px,58vh)] w-full object-contain object-center"
-                      loading="lazy"
-                      decoding="async"
-                      draggable={false}
-                    />
-                  </div>
+                  {/* Propositalmente em baixa resolução; sem upscaling nem filtros de nitidez. */}
+                  <img
+                    src={caseStudy.flowDiagram.src}
+                    alt={caseStudy.flowDiagram.alt}
+                    width={640}
+                    height={480}
+                    className="mx-auto max-h-[min(480px,58vh)] w-full rounded-2xl object-contain object-center"
+                    loading="lazy"
+                    decoding="async"
+                    draggable={false}
+                  />
                 </figure>
               ) : (
                 <div className="flex flex-col gap-4">
