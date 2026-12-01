@@ -31,6 +31,11 @@ export type CaseStudy = {
   accent: string;
   /** Gradiente da miniatura abstrata do case. */
   artwork: string;
+  /** Imagem em `/public` exibida à direita do texto no painel aberto. */
+  flowDiagram?: {
+    src: string;
+    alt: string;
+  };
   href: string;
 };
 
@@ -64,6 +69,10 @@ export const caseStudies: CaseStudy[] = [
       "Requisitos para o time de dev",
     ],
     metrics: [{ label: "Testes de usabilidade", value: "~15 pessoas" }],
+    flowDiagram: {
+      src: "/cases/gestao-documental-fluxo.jpg",
+      alt: "Mapa do fluxo (detalhes omitidos por confidencialidade)",
+    },
     accent: "oklch(0.72 0.12 168)",
     artwork:
       "radial-gradient(120% 120% at 20% 10%, oklch(0.78 0.11 182) 0%, transparent 58%), radial-gradient(95% 95% at 85% 75%, oklch(0.48 0.14 248) 0%, transparent 62%), linear-gradient(145deg, oklch(0.30 0.06 200), oklch(0.17 0.04 258))",

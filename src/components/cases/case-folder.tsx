@@ -178,7 +178,14 @@ export function CaseFolder({
           >
             <div className="h-px w-full bg-white/8" />
 
-            <div className="mt-6 grid gap-7 lg:grid-cols-[minmax(0,1fr)_248px] lg:gap-9">
+            <div
+              className={cn(
+                "mt-6 grid gap-7 lg:gap-9",
+                caseStudy.flowDiagram
+                  ? "lg:grid-cols-[minmax(0,1fr)_minmax(220px,42%)] lg:items-start"
+                  : "lg:grid-cols-[minmax(0,1fr)_248px]",
+              )}
+            >
               <div className="min-w-0">
                 <h3 className="text-balance text-xl font-medium leading-snug tracking-tight text-white sm:text-2xl">
                   {caseStudy.title}
@@ -259,31 +266,63 @@ export function CaseFolder({
                     ))}
                   </dl>
                 ) : null}
+
+                {caseStudy.flowDiagram ? (
+                  <Button
+                    asChild
+                    variant="secondary"
+                    size="lg"
+                    className="mt-7 h-11 w-full max-w-md justify-between rounded-full border border-white/12 bg-white/8 px-5 text-white hover:bg-white/14"
+                  >
+                    <a href={caseStudy.href}>
+                      Ver o case completo
+                      <ArrowUpRight className="size-4" />
+                    </a>
+                  </Button>
+                ) : null}
               </div>
 
-              <div className="flex flex-col gap-4">
-                <div
-                  className="relative h-40 overflow-hidden rounded-2xl ring-1 ring-white/10 ring-inset lg:h-52"
-                  style={{ backgroundImage: caseStudy.artwork }}
-                >
-                  <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_120%,oklch(0_0_0/0.55),transparent_70%)]" />
-                  <span className="absolute bottom-3 left-4 font-mono text-[11px] tracking-wider text-white/75">
-                    {caseStudy.folderName}
-                  </span>
+              {caseStudy.flowDiagram ? (
+                <figure className="min-w-0 lg:sticky lg:top-2">
+                  <div className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.03] p-2">
+                    {/* Propositalmente em baixa resolução; sem upscaling nem filtros de nitidez. */}
+                    <img
+                      src={caseStudy.flowDiagram.src}
+                      alt={caseStudy.flowDiagram.alt}
+                      width={640}
+                      height={480}
+                      className="mx-auto max-h-[min(480px,58vh)] w-full object-contain object-center"
+                      loading="lazy"
+                      decoding="async"
+                      draggable={false}
+                    />
+                  </div>
+                </figure>
+              ) : (
+                <div className="flex flex-col gap-4">
+                  <div
+                    className="relative h-40 overflow-hidden rounded-2xl ring-1 ring-white/10 ring-inset lg:h-52"
+                    style={{ backgroundImage: caseStudy.artwork }}
+                  >
+                    <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_120%,oklch(0_0_0/0.55),transparent_70%)]" />
+                    <span className="absolute bottom-3 left-4 font-mono text-[11px] tracking-wider text-white/75">
+                      {caseStudy.folderName}
+                    </span>
+                  </div>
+
+                  <Button
+                    asChild
+                    variant="secondary"
+                    size="lg"
+                    className="h-11 w-full justify-between rounded-full border border-white/12 bg-white/8 px-5 text-white hover:bg-white/14"
+                  >
+                    <a href={caseStudy.href}>
+                      Ver o case completo
+                      <ArrowUpRight className="size-4" />
+                    </a>
+                  </Button>
                 </div>
-
-                <Button
-                  asChild
-                  variant="secondary"
-                  size="lg"
-                  className="h-11 w-full justify-between rounded-full border border-white/12 bg-white/8 px-5 text-white hover:bg-white/14"
-                >
-                  <a href={caseStudy.href}>
-                    Ver o case completo
-                    <ArrowUpRight className="size-4" />
-                  </a>
-                </Button>
-              </div>
+              )}
             </div>
           </motion.div>
         </div>
