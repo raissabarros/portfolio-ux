@@ -203,7 +203,7 @@ export function CaseFolder({
                       }}
                     >
                       <p className="label-mono text-[0.65rem] text-white/45">Resultado</p>
-                      <ul className="mt-3 space-y-2.5 text-sm leading-relaxed text-white/88">
+                      <ul className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2.5 text-sm leading-relaxed text-white/88 sm:grid-cols-2">
                         {caseStudy.outcomes.map((item) => (
                           <li key={item} className="flex gap-2.5">
                             <span
