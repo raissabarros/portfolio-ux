@@ -232,17 +232,19 @@ export function CaseFolder({
                   </p>
                 )}
 
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {caseStudy.services.map((service) => (
-                    <Badge
-                      key={service}
-                      variant="outline"
-                      className="h-auto rounded-full border-white/12 bg-white/4 px-3 py-1 text-[11px] font-normal text-white/65"
-                    >
-                      {service}
-                    </Badge>
-                  ))}
-                </div>
+                {caseStudy.services.length > 0 ? (
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {caseStudy.services.map((service) => (
+                      <Badge
+                        key={service}
+                        variant="outline"
+                        className="h-auto rounded-full border-white/12 bg-white/4 px-3 py-1 text-[11px] font-normal text-white/65"
+                      >
+                        {service}
+                      </Badge>
+                    ))}
+                  </div>
+                ) : null}
 
                 {caseStudy.metrics.length > 0 ? (
                   <dl
@@ -267,18 +269,25 @@ export function CaseFolder({
                   </dl>
                 ) : null}
 
-                {caseStudy.flowDiagram ? (
-                  <Button
-                    asChild
-                    variant="secondary"
-                    size="lg"
-                    className="mt-7 h-11 w-full max-w-md justify-between rounded-full border border-white/12 bg-white/8 px-5 text-white hover:bg-white/14"
+                {caseStudy.highlightTags && caseStudy.highlightTags.length > 0 ? (
+                  <ul
+                    className="mt-7 flex flex-wrap gap-2 border-t border-white/8 pt-5"
+                    aria-label="Entregáveis em destaque"
                   >
-                    <a href={caseStudy.href}>
-                      Ver o case completo
-                      <ArrowUpRight className="size-4" />
-                    </a>
-                  </Button>
+                    {caseStudy.highlightTags.map((tag) => (
+                      <li key={tag}>
+                        <span
+                          className="inline-flex rounded-full border px-3.5 py-1.5 text-xs font-medium tracking-tight text-white/90"
+                          style={{
+                            borderColor: "color-mix(in oklab, var(--folder-accent) 45%, white)",
+                            backgroundColor: "color-mix(in oklab, var(--folder-accent) 18%, transparent)",
+                          }}
+                        >
+                          {tag}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
                 ) : null}
               </div>
 

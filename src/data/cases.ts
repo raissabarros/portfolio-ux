@@ -36,6 +36,8 @@ export type CaseStudy = {
     src: string;
     alt: string;
   };
+  /** Substitui o CTA “Ver o case completo” quando presente. */
+  highlightTags?: string[];
   href: string;
 };
 
@@ -62,11 +64,13 @@ export const caseStudies: CaseStudy[] = [
       "Menos tempo até concluir cada demanda",
       "Homologação e aprovação registradas no sistema",
     ],
-    services: [
-      "Discovery de fluxo",
-      "Protótipo (solicitante e operação)",
-      "Testes com usuários",
-      "Requisitos para o time de dev",
+    services: [],
+    highlightTags: [
+      "Protótipo",
+      "Teste de usabilidade",
+      "Jornada do usuário",
+      "Blueprint",
+      "Requisitos",
     ],
     metrics: [{ label: "Testes de usabilidade", value: "~15 pessoas" }],
     flowDiagram: {
