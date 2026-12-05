@@ -6,6 +6,8 @@ export {
   caseStudies,
   type CaseMetric,
   type CaseStudy,
+  type CaseStudyImage,
+  type UxProcessStep,
 } from "@/data/cases";
 
 import { caseStudies } from "@/data/cases";

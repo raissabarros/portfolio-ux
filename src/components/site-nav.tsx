@@ -12,6 +12,12 @@ const LINKS = [
   { href: "/cases", label: "Cases" },
 ] as const;
 
+function isNavActive(pathname: string, href: string): boolean {
+  if (href === "/") return pathname === "/";
+  if (href === "/cases") return pathname === "/cases" || pathname.startsWith("/cases-2");
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 /**
  * Sticky for the whole site, so the timeline's own sticky scrubber is offset to
  * sit just below it rather than underneath it.
@@ -36,8 +42,7 @@ export function SiteNav() {
         <ul className="flex items-center gap-1">
           {LINKS.map((link) => {
             // "/" would otherwise prefix-match every route.
-            const isActive =
-              link.href === "/" ? pathname === "/" : pathname.startsWith(link.href);
+            const isActive = isNavActive(pathname, link.href);
 
             return (
               <li key={link.href}>

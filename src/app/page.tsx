@@ -1,7 +1,6 @@
-import { ArrowUpRight, Info, Mail } from "lucide-react";
+import { ArrowUpRight, Mail } from "lucide-react";
 import Link from "next/link";
 
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { site } from "@/data/site";
 import type { TimelineEntry } from "@/data/timeline";
 import { countCases } from "@/lib/cases";
@@ -39,8 +38,6 @@ export default function Home() {
           <div className="flex flex-col gap-7">
             <div className="flex flex-wrap items-center gap-3">
               <span className="label-mono text-gradient-accent">Portfólio</span>
-              <span aria-hidden className="h-px w-10 bg-border" />
-              <SampleDataNotice />
             </div>
 
             <div className="flex flex-col gap-2">
@@ -188,18 +185,3 @@ function LatestPanel({
   );
 }
 
-function SampleDataNotice() {
-  return (
-    <Tooltip>
-      <TooltipTrigger className="label-mono inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1.5 text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none">
-        <Info className="size-3" aria-hidden />
-        Dados de exemplo
-      </TooltipTrigger>
-      <TooltipContent side="bottom" className="max-w-xs">
-        Identidade, cargos, certificações e cases ainda são placeholders. Edite
-        src/data/site.ts, timeline.ts e cases.ts — nada mais precisa mudar para
-        uma atualização só de conteúdo.
-      </TooltipContent>
-    </Tooltip>
-  );
-}

@@ -1,186 +1,225 @@
 /**
- * Single source of truth for the interactive timeline.
+ * Fonte única da timeline interativa — alinhada ao CV (PT).
  *
- * ⚠️ PLACEHOLDER CONTENT — replace every entry below with the real roles and
- * certifications from the Figma Make file. Nothing else in the app needs to
- * change: ordering, date formatting, duration maths, filtering and the progress
- * rail are all derived from this array at runtime.
- *
- * Rules the rest of the app relies on:
- *   - `start` / `end` are `YYYY-MM` strings.
- *   - `end: null` means "still ongoing" and renders as "Present".
- *   - For certifications, `end` is ignored; `start` is the issue date.
- *   - Entries may be listed in any order; `getTimelineEntries()` sorts them.
+ * Regras usadas pelo app:
+ *   - `start` / `end` em `YYYY-MM`.
+ *   - `end: null` = em andamento (“atual”).
+ *   - Em certificações, `end` é ignorado; `start` = data de conclusão/emissão.
  */
 
 export type TimelineKind = "experience" | "certification";
 
 export interface TimelineEntry {
-  /** Stable key. Also used as the deep-link anchor for the entry. */
   id: string;
   kind: TimelineKind;
-  /** Job title, or the certification name. */
   title: string;
-  /** Employer, or the certification issuer. */
   org: string;
-  /** Optional short org descriptor shown under the title. */
   orgDetail?: string;
   location?: string;
-  /** `YYYY-MM`. For certifications this is the issue date. */
   start: string;
-  /** `YYYY-MM`, or `null` while ongoing. Ignored for certifications. */
   end: string | null;
-  /** One or two sentences of context. */
   summary: string;
-  /** Concrete outcomes. Kept short — these render as a bulleted list. */
   highlights?: string[];
-  /** Tools and skills, rendered as chips. */
   skills?: string[];
-  /** Certification credential identifier, shown verbatim. */
   credentialId?: string;
-  /** Public verification link for a credential. */
   credentialUrl?: string;
+  /** Rótulo do link quando há `credentialUrl` sem `credentialId`. */
+  credentialLinkLabel?: string;
 }
 
 export const timelineEntries: TimelineEntry[] = [
   {
-    id: "lead-product-engineer",
+    id: "instituicao-financeira",
     kind: "experience",
-    title: "Lead Product Engineer",
-    org: "Northbeam Studio",
-    orgDetail: "Design and engineering studio, 40 people",
-    location: "Remote — São Paulo, BR",
-    start: "2024-02",
-    end: null,
-    summary:
-      "I lead the front-end platform behind the studio's client work, and I own the design system that every project ships on top of.",
-    highlights: [
-      "Cut median page load from 4.1s to 1.3s by moving eleven client sites onto a shared rendering pipeline",
-      "Built the component library now used by four product teams and every new engagement",
-      "Grew the front-end guild from 3 to 9 engineers and run its weekly design review",
-    ],
-    skills: ["TypeScript", "Next.js", "React", "Design Systems", "WebGL", "Vercel"],
-  },
-  {
-    id: "senior-frontend-engineer",
-    kind: "experience",
-    title: "Senior Front-end Engineer",
-    org: "Cobalt Labs",
-    orgDetail: "B2B analytics platform, Series B",
-    location: "São Paulo, BR — Hybrid",
-    start: "2021-08",
-    end: "2024-01",
-    summary:
-      "I rebuilt the dashboard that customers spend most of their day inside, taking it from a slow monolith to a streaming, virtualised interface.",
-    highlights: [
-      "Rewrote the charting layer to render 250k data points without dropping frames",
-      "Introduced visual regression testing, which caught 60+ layout breaks before release",
-      "Shepherded the accessibility audit that took the product to WCAG 2.1 AA",
-    ],
-    skills: ["React", "D3", "Canvas", "Testing Library", "Playwright", "GraphQL"],
-  },
-  {
-    id: "product-engineer",
-    kind: "experience",
-    title: "Product Engineer",
-    org: "Vela Commerce",
-    orgDetail: "Headless commerce for mid-market retail",
-    location: "São Paulo, BR",
-    start: "2019-05",
-    end: "2021-07",
-    summary:
-      "First engineering hire on the storefront team. I shipped the checkout that carried the company through its first two Black Fridays.",
-    highlights: [
-      "Rebuilt checkout and lifted conversion 18% across 300+ merchant storefronts",
-      "Handled 12x Black Friday traffic with zero downtime two years running",
-      "Set up the CI pipeline that took releases from fortnightly to several per day",
-    ],
-    skills: ["React", "Node.js", "PostgreSQL", "Stripe", "Docker", "CI/CD"],
-  },
-  {
-    id: "frontend-developer",
-    kind: "experience",
-    title: "Front-end Developer",
-    org: "Praia Digital",
-    orgDetail: "Digital agency",
-    location: "Florianópolis, BR",
-    start: "2017-09",
-    end: "2019-04",
-    summary:
-      "Agency years: a new campaign site every few weeks, which is where I learned to make motion and layout hold up under a real deadline.",
-    highlights: [
-      "Delivered 20+ campaign sites for retail and entertainment clients",
-      "Built the agency's reusable animation toolkit, cutting project setup to a single day",
-    ],
-    skills: ["JavaScript", "SCSS", "GSAP", "Webpack", "WordPress"],
-  },
-  {
-    id: "aws-solutions-architect",
-    kind: "certification",
-    title: "AWS Certified Solutions Architect — Associate",
-    org: "Amazon Web Services",
-    location: "Online proctored",
-    start: "2025-03",
-    end: null,
-    summary:
-      "Designing resilient, cost-aware architectures on AWS: networking, storage tiers, failover and the trade-offs between them.",
-    skills: ["AWS", "Cloud Architecture", "Cost Optimisation", "IAM"],
-    credentialId: "AWS-SAA-2025-041872",
-    credentialUrl: "https://aws.amazon.com/verification",
-  },
-  {
-    id: "google-ux-design",
-    kind: "certification",
-    title: "Google UX Design Professional Certificate",
-    org: "Google via Coursera",
-    location: "Online",
-    start: "2024-07",
-    end: null,
-    summary:
-      "Seven-course programme covering research, wireframing, prototyping and usability testing, finished with three portfolio case studies.",
-    skills: ["User Research", "Figma", "Prototyping", "Usability Testing"],
-    credentialId: "COURSERA-UX-9F3K21QZ",
-    credentialUrl: "https://coursera.org/verify/professional-cert",
-  },
-  {
-    id: "certified-scrum-product-owner",
-    kind: "certification",
-    title: "Certified Scrum Product Owner (CSPO)",
-    org: "Scrum Alliance",
-    location: "São Paulo, BR",
+    title: "UX/UI Designer & Product Designer",
+    org: "Instituição financeira nacional",
+    orgDetail: "Projetos internos · Design Thinking e Scrum",
+    location: "Fortaleza, CE — Brasil",
     start: "2023-04",
     end: null,
     summary:
-      "Backlog strategy, stakeholder alignment and release planning — the vocabulary I needed to run discovery with product rather than beside it.",
-    skills: ["Agile", "Backlog Management", "Stakeholder Alignment"],
-    credentialId: "CSPO-1184926",
-    credentialUrl: "https://scrumalliance.org/community/profile",
+      "Projetos internos de gestão documental e assinatura digital. Design Thinking e Scrum, design system em protótipos de alta fidelidade e handoff de acessibilidade para desenvolvedores, com validação por usuários internos.",
+    highlights: [
+      "Gestão documental: do acolhimento informal no Teams e planilhas para sistema formal com status, prazos e aprovações visíveis",
+      "Discovery, mapeamento do fluxo em etapas/status/caminhos e protótipo para solicitante vs. quem acolhe/desenvolve",
+      "Cerca de quinze pessoas em testes de usabilidade com iterações até homologação ficar clara no produto",
+    ],
+    skills: ["Figma", "FigJam", "SharePoint", "Design System", "Acessibilidade", "Scrum"],
   },
   {
-    id: "meta-frontend-developer",
-    kind: "certification",
-    title: "Meta Front-End Developer Professional Certificate",
-    org: "Meta via Coursera",
-    location: "Online",
-    start: "2022-02",
-    end: null,
+    id: "dell-technologies",
+    kind: "experience",
+    title: "UX/UI Designer & Product Designer",
+    org: "Dell Technologies",
+    orgDetail: "Projeto internacional · Gestão de aplicações",
+    location: "Remoto — reuniões em inglês",
+    start: "2021-07",
+    end: "2023-01",
     summary:
-      "Nine courses on React, responsive layout and version control, closing with a capstone build reviewed against Meta's engineering rubric.",
-    skills: ["React", "HTML & CSS", "Git", "Responsive Design"],
-    credentialId: "COURSERA-META-4XB7PL2M",
-    credentialUrl: "https://coursera.org/verify/professional-cert",
+      "Projeto global para colaboradores, com foco em autogestão de aplicações e sistemas. Coordenação com stakeholders, usuários e desenvolvedores em Design Thinking e Scrum.",
+    highlights: [
+      "Protótipos em baixa e alta fidelidade com validação por usuários",
+      "Alinhamento contínuo com times internacionais",
+      "Condução de ritos ágeis e comunicação diária em inglês",
+    ],
+    skills: ["Figma", "FigJam", "Confluence", "Miro", "Design Thinking", "Scrum"],
   },
   {
-    id: "figma-advanced-prototyping",
+    id: "atlantico-monitor",
+    kind: "experience",
+    title: "Monitora do Curso de User Experience",
+    org: "Atlântico Academy Future",
+    location: "Remoto",
+    start: "2021-10",
+    end: "2021-12",
+    summary:
+      "Acompanhamento do progresso dos alunos e assistência pedagógica no curso de UX, com comunicação e colaboração via Discord.",
+    highlights: [
+      "Suporte a exercícios e dúvidas de UI/UX",
+      "Facilitação de comunicação assíncrona com a turma",
+    ],
+    skills: ["Mentoria", "UX", "Discord", "Comunicação"],
+  },
+  {
+    id: "governo-ceara",
+    kind: "experience",
+    title: "UX/UI Designer & Product Designer",
+    org: "Governo do Estado do Ceará",
+    location: "Fortaleza, CE — Brasil",
+    start: "2020-08",
+    end: "2021-06",
+    summary:
+      "UX/UI para o ecossistema do Programa Mais Infância (SPS): Design Thinking, protótipos, validação com stakeholders e ícones/avatares — política para crianças 0–5 anos nos 184 municípios.",
+    highlights: [
+      "Programa Mais Infância: pilares Nascer, Crescer, Aprender e Brincar",
+      "Serviços digitais e presença no portal Iris Social (SPS)",
+      "Biblioteca visual e validação com órgãos da proteção social",
+    ],
+    skills: ["Figma", "Jira", "Design Thinking", "Setor público", "Mais Infância"],
+    credentialUrl: "https://spssocial.sps.ce.gov.br/programa-mais-infancia",
+    credentialLinkLabel: "Site do Programa Mais Infância",
+  },
+  {
+    id: "cesar-summer",
+    kind: "experience",
+    title: "UX/UI Designer & Product Designer",
+    org: "CESAR",
+    orgDetail: "Summer Job · desafio Itaú",
+    location: "Recife, PE — Brasil",
+    start: "2020-01",
+    end: "2020-02",
+    summary:
+      "CESAR Summer Job (edição 2020.1): seis semanas com desafio real do Itaú — Design Thinking, protótipo em Adobe XD e testes de usabilidade. Case no Behance.",
+    highlights: [
+      "Desafio patrocinado pelo Itaú em programa de inovação aberta",
+      "Protótipo e validação com usuários dentro do prazo do Summer Job",
+      "Mentoria CESAR em UX, negócio e técnica",
+    ],
+    skills: ["Adobe XD", "Design Thinking", "Usabilidade", "Itaú"],
+    credentialUrl: "https://www.behance.net/gallery/100547199/CESAR-Summer-Job",
+  },
+  {
+    id: "multiplica-digital",
+    kind: "experience",
+    title: "UX/UI Designer",
+    org: "Multiplica Digital",
+    location: "Fortaleza, CE — Brasil",
+    start: "2019-08",
+    end: "2019-09",
+    summary:
+      "Apoio na prototipagem de landing pages, sites e aplicativos, consolidando princípios de UI/UX e design centrado no usuário.",
+    skills: ["Adobe XD", "UI", "Landing pages", "Prototipagem"],
+  },
+  {
+    id: "aval-engenharia",
+    kind: "experience",
+    title: "UX/UI Designer",
+    org: "Aval Engenharia",
+    orgDetail: "Estágio · software AGILEAN",
+    location: "Fortaleza, CE — Brasil",
+    start: "2019-02",
+    end: "2019-07",
+    summary:
+      "Protótipos para o software AGILEAN com IHC e design centrado no usuário. Avaliação heurística da primeira versão do produto.",
+    highlights: [
+      "Avaliação heurística documentada da v1 do AGILEAN",
+      "Interfaces alinhadas a princípios de interação humano-computador",
+    ],
+    skills: ["Adobe XD", "Heurísticas", "IHC", "Prototipagem"],
+  },
+  {
+    id: "graduacao-design-digital",
     kind: "certification",
-    title: "Advanced Prototyping in Figma",
-    org: "Config Academy",
-    location: "Online",
-    start: "2020-11",
+    title: "Bacharelado em Design Digital",
+    org: "Universidade Federal do Ceará (UFC)",
+    orgDetail: "Campus Quixadá",
+    location: "Quixadá, CE — Brasil",
+    start: "2022-12",
+    end: null,
+    summary: "Formação em design digital com ênfase em mídia, interação e projetos de IHC.",
+    skills: ["Design Digital", "IHC", "Projeto"],
+  },
+  {
+    id: "workshop-figma-cursor",
+    kind: "certification",
+    title: "Workshop Do Figma ao Deploy com Cursor",
+    org: "AI Creative Builders",
+    orgDetail: "3ª edição · Lucas Marte",
+    location: "Online · 16h",
+    start: "2026-07",
     end: null,
     summary:
-      "Interactive components, variables and conditional flows — how to hand engineering a prototype that already answers the edge cases.",
-    skills: ["Figma", "Interaction Design", "Motion"],
-    credentialId: "CFG-AP-88312",
+      "Fluxo AI-first do design ao produto publicado: Design Scope, tokens no Figma, Figma Make, MCP → Cursor, agentes, front-end, back-end, Supabase e deploy.",
+    skills: ["Figma", "Figma MCP", "Cursor", "Vercel", "Supabase"],
+  },
+  {
+    id: "pre-mba-ia-ux",
+    kind: "certification",
+    title: "Pré-MBA em Inovação Orientada a IA e UX",
+    org: "Unifast / Leandro Rezende (UX Unicórnio)",
+    location: "Online · 16h",
+    start: "2026-01",
+    end: null,
+    summary:
+      "IA em UX Research e discovery, agentes e automação para designers, ResearchOps/DesignOps e estratégia de produto com foco em validação.",
+    skills: ["IA", "UX Research", "Product Discovery", "DesignOps"],
+  },
+  {
+    id: "ihc-2019-padimpet",
+    kind: "certification",
+    title: "1º lugar — Competição de Design IHC 2019",
+    org: "SBC · XVIII Simpósio IHC",
+    orgDetail: "Projeto PadimPet · UFC Quixadá",
+    location: "Brasil",
+    start: "2019-10",
+    end: null,
+    summary:
+      "PadimPet: app para abrigos e padrinhos + dispenser inteligente de ração. Pesquisa com mais de 90 pessoas no Brasil e 6 abrigos; metodologia PD3. Case no Behance.",
+    highlights: [
+      "1º lugar na Competição de Design do IHC 2019",
+      "91 respostas de pesquisa e 6 abrigos mapeados",
+      "Protótipo do dispenser validado no campus da UFC Quixadá",
+    ],
+    skills: ["PD3", "Pesquisa", "IHC", "Hardware embarcado", "Behance"],
+    credentialUrl: "https://www.behance.net/gallery/96785393/PadimPet",
+  },
+  {
+    id: "ihc-2017-progster",
+    kind: "certification",
+    title: "1º lugar — Competição de Design IHC 2017",
+    org: "SBC · XVI Simpósio IHC",
+    orgDetail: "Projeto Progster · UFC Quixadá",
+    location: "Joinville, SC — Brasil",
+    start: "2017-10",
+    end: null,
+    summary:
+      "Progster (1º lugar): análise, síntese e avaliação — tabuleiro + app Bluetooth para lógica de programação (7–9 anos). Case no Behance.",
+    highlights: [
+      "1º lugar na Competição de Design (tema educação infantil · IHC 2017)",
+      "Interface multimodal: peças no tabuleiro físico + cenário digital no dispositivo",
+      "Pesquisa de campo e bibliográfica; equipe Design Digital UFC Quixadá",
+    ],
+    skills: ["IHC", "Educação infantil", "Pensamento computacional", "Interação multimodal", "Behance"],
+    credentialUrl: "https://www.behance.net/gallery/95910067/Progster",
   },
 ];

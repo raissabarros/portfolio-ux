@@ -250,6 +250,19 @@ export function TimelineCard({ entry, index, side, isActive, onActivate }: Timel
                     </a>
                   ) : null}
                 </div>
+              ) : entry.credentialUrl ? (
+                <div className="rounded-2xl border border-border/70 bg-white/[0.02] px-4 py-3">
+                  <a
+                    href={entry.credentialUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="label-mono inline-flex items-center gap-1.5 rounded-full underline-offset-4 transition-colors hover:underline focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                    style={{ color: kind.accent }}
+                  >
+                    {entry.credentialLinkLabel ?? "Abrir link"}
+                    <ArrowUpRight className="size-3" aria-hidden />
+                  </a>
+                </div>
               ) : null}
 
               {entry.skills?.length ? (

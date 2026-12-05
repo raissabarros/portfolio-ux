@@ -4,6 +4,8 @@ import { ReactLenis } from "lenis/react";
 import { useReducedMotion } from "motion/react";
 import type { ReactNode } from "react";
 
+import { ScrollToTopOnNavigate } from "@/components/scroll-to-top-on-navigate";
+
 /**
  * Lenis drives the page's inertial scrolling, which is what gives the timeline
  * its glide instead of the step-per-notch feel of a native wheel event.
@@ -30,6 +32,7 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
         anchors: !prefersReducedMotion,
       }}
     >
+      <ScrollToTopOnNavigate />
       {children}
     </ReactLenis>
   );
